@@ -3119,15 +3119,16 @@
 
     .chip-btn.boost-ic {
       position: relative;
-      width: 26px;
-      height: 23px;
+      width: 27px;
+      height: 24px;
       padding: 0;
-      border-radius: 7px;
+      border-radius: 8px;
       justify-content: center;
-      background: rgba(24, 16, 44, .92);
-      border: 1px solid color-mix(in srgb, var(--bc, #8B5CF6) 55%, rgba(160, 140, 255, .25));
+      background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--bc, #8B5CF6) 30%, transparent), rgba(20, 12, 40, .94) 76%);
+      border: 1px solid color-mix(in srgb, var(--bc, #8B5CF6) 72%, rgba(255, 255, 255, .22));
       color: var(--bc, var(--text));
-      transition: transform .14s, border-color .2s
+      box-shadow: 0 0 9px color-mix(in srgb, var(--bc, #8B5CF6) 32%, transparent);
+      transition: transform .14s, border-color .2s, box-shadow .2s
     }
 
     .chip-btn.boost-ic .ic {
@@ -5167,6 +5168,16 @@
       if (Array.isArray(obj.skins)) obj.skins = Array.from(new Set(obj.skins.map(map)));
       obj.skin = map(obj.skin);
       if (!SKINS.some(x => x.id === obj.skin)) obj.skin = 'classic';
+      if (obj.inv && typeof obj.inv === 'object') {
+        const bMap = { heart: 'bombball', wide: 'giant', multi: 'swarm', slow: 'bolt', shield: 'rocket' };
+        for (const oldK in bMap) {
+          if (obj.inv[oldK] > 0) {
+            const nk = bMap[oldK];
+            obj.inv[nk] = Math.max(obj.inv[nk] || 0, obj.inv[oldK]);
+          }
+          delete obj.inv[oldK];
+        }
+      }
       return obj;
     }
     const UPGRADES = [
@@ -5178,35 +5189,35 @@
       { id: 'novaRate', name: 'Nova Overcharger', desc: 'Charges Nova Blast Ultimate +18% faster per level', icon: 'flame', color: '#FF8A3D', baseCost: 240, stepCost: 210, max: 5 }
     ];
     const BOOSTERS = [
-      { id: 'heart', name: 'Extra Heart', desc: '+1 life immediately or at launch', price: 150, icon: 'heart', color: '#FF4D5E' },
-      { id: 'wide', name: 'Wide Paddle', desc: 'Wide paddle for 18s', price: 120, icon: 'wide', color: '#22D3EE' },
-      { id: 'multi', name: 'Triple Ball', desc: 'Split into 3 balls', price: 200, icon: 'multi', color: '#A3E635' },
-      { id: 'slow', name: 'Slow-Mo', desc: 'Slow balls for 14s', price: 100, icon: 'timer', color: '#38BDF8' },
-      { id: 'shield', name: 'Safety Shield', desc: 'Adds 2 floor rescue charges', price: 180, icon: 'shield', color: '#8B5CF6' },
-      { id: 'laser', name: 'Twin Lasers', desc: 'Auto-fire twin lasers for 15s', price: 170, icon: 'target', color: '#FF3D8A' },
-      { id: 'fire', name: 'Fireball', desc: 'Piercing blazing ball for 13s', price: 190, icon: 'flame', color: '#FF8A3D' }
+      { id: 'swarm', name: 'Ball Storm +5', desc: 'Unleashes 5 extra blazing balls instantly', price: 210, icon: 'sparkles', color: '#00F5D4' },
+      { id: 'rocket', name: 'Homing Rockets', desc: 'Auto-seeking guided missiles for 15s', price: 190, icon: 'trend', color: '#F97316' },
+      { id: 'bolt', name: 'Chain Lightning', desc: 'Arcs electric shockwaves to neighbors for 15s', price: 180, icon: 'zap', color: '#FDE047' },
+      { id: 'bombball', name: 'Blast Ball', desc: 'Every hit detonates a 3×3 explosion for 14s', price: 200, icon: 'flame', color: '#EF4444' },
+      { id: 'giant', name: 'Titan Ball', desc: 'Giant wrecking ball · 2× smash damage for 16s', price: 165, icon: 'maximize', color: '#60A5FA' },
+      { id: 'laser', name: 'Twin Lasers', desc: 'Auto-firing twin plasma cannons for 15s', price: 175, icon: 'target', color: '#FF3D8A' },
+      { id: 'fire', name: 'Inferno Fireball', desc: 'Piercing meteor melts straight through bricks for 13s', price: 195, icon: 'flame', color: '#FF8A3D' }
     ];
     const POWERS = {
-      wide: { name: 'Wide Paddle', icon: 'wide', color: '#22D3EE', dur: 18, desc: 'Paddle grows +45%' },
-      multi: { name: 'Multiball', icon: 'multi', color: '#A3E635', dur: 0, desc: 'Splits every ball ×3' },
-      swarm: { name: 'Ball Storm +5', icon: 'sparkles', color: '#00F5D4', dur: 0, desc: 'Fires 5 extra balls' },
-      slow: { name: 'Slow-Mo', icon: 'timer', color: '#38BDF8', dur: 14, desc: 'Balls slow down' },
-      laser: { name: 'Twin Lasers', icon: 'target', color: '#FF3D8A', dur: 15, desc: 'Paddle auto-fires' },
-      rocket: { name: 'Homing Rockets', icon: 'trend', color: '#F97316', dur: 15, desc: 'Auto-seeking missiles' },
-      fire: { name: 'Fireball', icon: 'flame', color: '#FF8A3D', dur: 13, desc: 'Pierces all bricks' },
-      giant: { name: 'Titan Ball', icon: 'maximize', color: '#60A5FA', dur: 16, desc: 'Huge ball · 2× smash' },
-      bolt: { name: 'Chain Lightning', icon: 'zap', color: '#FDE047', dur: 15, desc: 'Arcs shock to neighbors' },
-      bombball: { name: 'Blast Ball', icon: 'flame', color: '#EF4444', dur: 14, desc: 'Every hit explodes 3×3' },
-      acid: { name: 'Acid Melt', icon: 'leaf', color: '#A3E635', dur: 15, desc: 'Melts brick HP over time' },
-      split: { name: 'Split-on-Hit', icon: 'shuffle', color: '#EC4899', dur: 14, desc: 'Every 5th hit spawns ball' },
-      freeze: { name: 'Cryo Freeze', icon: 'wand', color: '#7DD3FC', dur: 15, desc: 'Freezes motion · +1 dmg' },
-      vortex: { name: 'Loot Vortex', icon: 'magnet', color: '#A855F7', dur: 16, desc: 'Pulls all loot capsules' },
+      multi: { name: 'Multiball ×3', icon: 'multi', color: '#A3E635', dur: 0, desc: 'Splits every ball ×3' },
+      swarm: { name: 'Ball Storm +5', icon: 'sparkles', color: '#00F5D4', dur: 0, desc: 'Unleashes 5 extra balls' },
+      laser: { name: 'Twin Lasers', icon: 'target', color: '#FF3D8A', dur: 15, desc: 'Auto-firing plasma cannons' },
+      rocket: { name: 'Homing Rockets', icon: 'trend', color: '#F97316', dur: 15, desc: 'Auto-seeking guided missiles' },
+      fire: { name: 'Inferno Fireball', icon: 'flame', color: '#FF8A3D', dur: 13, desc: 'Pierces & melts all bricks' },
+      giant: { name: 'Titan Ball', icon: 'maximize', color: '#60A5FA', dur: 16, desc: 'Giant wrecking ball · 2× smash' },
+      bolt: { name: 'Chain Lightning', icon: 'zap', color: '#FDE047', dur: 15, desc: 'Arcs electric shock to neighbors' },
+      bombball: { name: 'Blast Ball', icon: 'flame', color: '#EF4444', dur: 14, desc: 'Every hit explodes 3×3 bricks' },
+      acid: { name: 'Acid Melt', icon: 'leaf', color: '#A3E635', dur: 15, desc: 'Corrodes brick HP over time' },
+      split: { name: 'Split-on-Hit', icon: 'shuffle', color: '#EC4899', dur: 14, desc: 'Every 5th hit spawns a ball' },
+      freeze: { name: 'Cryo Freeze', icon: 'wand', color: '#7DD3FC', dur: 15, desc: 'Freezes motion · +1 bonus dmg' },
+      vortex: { name: 'Loot Vortex', icon: 'magnet', color: '#A855F7', dur: 16, desc: 'Pulls all special loot capsules' },
       double: { name: '2× Score Surge', icon: 'crown', color: '#10B981', dur: 18, desc: 'Double score & Rank XP' },
-      magnet: { name: 'Magnet / Sticky', icon: 'magnet', color: '#C084FC', dur: 16, desc: 'Catch & aim balls' },
-      shield: { name: 'Safety Shield', icon: 'shield', color: '#8B5CF6', dur: 0, desc: '+2 floor rescues' },
-      nova_full: { name: 'Nova Charge', icon: 'zap', color: '#FFD166', dur: 0, desc: 'Instant 100% Nova Blast' },
-      life: { name: 'Extra Life', icon: 'heart', color: '#FF4D5E', dur: 0, desc: '+1 heart' },
-      coin: { name: 'Coin Rush', icon: 'coin', color: '#FFC53D', dur: 0, desc: '+30 coins' },
+      nova_full: { name: 'Nova Overcharge', icon: 'zap', color: '#FFD166', dur: 0, desc: 'Instant 100% Nova Blast' },
+      wide: { name: 'Wide Paddle', icon: 'wide', color: '#22D3EE', dur: 18, desc: 'Paddle grows +45%', dull: true },
+      slow: { name: 'Slow-Mo', icon: 'timer', color: '#38BDF8', dur: 14, desc: 'Balls slow down', dull: true },
+      magnet: { name: 'Magnet / Sticky', icon: 'magnet', color: '#C084FC', dur: 16, desc: 'Catch & aim balls', dull: true },
+      shield: { name: 'Safety Shield', icon: 'shield', color: '#8B5CF6', dur: 0, desc: '+2 floor rescues', dull: true },
+      life: { name: 'Extra Life', icon: 'heart', color: '#FF4D5E', dur: 0, desc: '+1 heart', dull: true },
+      coin: { name: 'Coin Rush', icon: 'coin', color: '#FFC53D', dur: 0, desc: '+30 coins', dull: true },
       fast: { name: 'Overdrive', icon: 'gauge', color: '#FFB020', dur: 8, desc: 'TRAP — balls speed up', bad: true },
       shrink: { name: 'Shrink', icon: 'shrink', color: '#FF4D5E', dur: 9, desc: 'TRAP — paddle shrinks', bad: true },
       reverse: { name: 'Invert Glitch', icon: 'alert', color: '#F43F5E', dur: 7, desc: 'TRAP — flips steering', bad: true }
@@ -5273,7 +5284,7 @@
       return {
         v: 6, name: 'Player One', avatar: '😎', coins: 250, xp: 0,
         stars: {}, bestLevelScore: {},
-        inv: { heart: 1, wide: 2, multi: 1, slow: 1, shield: 1, laser: 1, fire: 1 },
+        inv: { swarm: 1, rocket: 1, bolt: 2, bombball: 1, giant: 1, laser: 1, fire: 1 },
         upg: freshUpg(),
         skins: ['classic'], skin: 'classic',
         set: freshSet(),
@@ -9006,16 +9017,8 @@
     function consumeBoosters() {
       for (const id in G.queued) {
         if (!G.queued[id] || !(S.inv[id] > 0)) continue;
-        S.inv[id]--; S.stats.boostersUsed++; markDirty();
-        const maxL = S.set.stackPowers !== false ? 15 : 6;
-        const maxS = S.set.stackPowers !== false ? 25 : 5;
-        if (id === 'heart') { G.lives = Math.min(maxL, G.lives + 1); G.maxLives = Math.max(G.maxLives, G.lives); G.livesDirty = true }
-        else if (id === 'wide') applyEffect('wide', 18);
-        else if (id === 'slow') applyEffect('slow', 14);
-        else if (id === 'laser') applyEffect('laser', 15);
-        else if (id === 'fire') applyEffect('fire', 13);
-        else if (id === 'shield') { G.shield = Math.min(maxS, G.shield + 2); G.fxDirty = true }
-        else if (id === 'multi') splitBalls();
+        S.inv[id]--; markDirty();
+        applyPower(id === 'heart' ? 'life' : id, true);
       }
       G.queued = {}; saveNow(); renderBoostBar();
     }
@@ -9053,7 +9056,7 @@
       G.score += 350 * G.mult; G.xpRun += 40; chargeNova(22);
       explodeFX(dr.x, dr.y); coinFX(dr.x, dr.y); sfx.coin(); sfx.boom();
       pushText('🛸 DRONE BONUS +' + got + ' COINS!', dr.x, dr.y, '#FFD166', 14);
-      const goodList = ['wide', 'multi', 'swarm', 'laser', 'rocket', 'fire', 'giant', 'bolt', 'bombball', 'acid', 'split', 'double', 'nova_full', 'shield'];
+      const goodList = ['multi', 'swarm', 'laser', 'rocket', 'fire', 'giant', 'bolt', 'bombball', 'acid', 'split', 'freeze', 'vortex', 'double', 'nova_full'];
       G.drops.push({ x: dr.x, y: dr.y, type: goodList[(R() * goodList.length) | 0], seed: R() * 6.28 });
       markDirty();
     }
@@ -9243,32 +9246,28 @@
     function spawnDrop(b, forceGood) {
       let table;
       if (G.mode === 'numbricks' || (b && b.showHp) || G.hasNumberBricks) {
-        // Number Bricks: emphasize high-DPS, multiball & chain powers so high-HP counters feel dynamic and rewarding!
+        // Number Bricks & Counter Stages: high-impact special DPS & multiball powers only
         table = [
-          ['multi', 14], ['swarm', 11], ['laser', 12], ['rocket', 12], ['giant', 11],
-          ['bolt', 12], ['bombball', 11], ['acid', 12], ['split', 10], ['fire', 8],
-          ['wide', 9], ['double', 8], ['nova_full', 7], ['shield', 6], ['slow', 5],
-          ['freeze', 6], ['vortex', 5], ['magnet', 4], ['life', 3], ['coin', 4]
+          ['multi', 14], ['swarm', 12], ['laser', 13], ['rocket', 13], ['giant', 12],
+          ['bolt', 13], ['bombball', 12], ['acid', 13], ['split', 11], ['fire', 10],
+          ['freeze', 8], ['vortex', 6], ['double', 8], ['nova_full', 7]
         ];
       } else if (G.mode === 'endless') {
-        // Industry-standard Endless Director: prevent snowballing into permanent god-mode
+        // Endless Mode: balanced special power-ups only (no dull capsules, anti-snowball weights)
         const crowdedBalls = G.balls.length >= 3;
         const heavyFx = Object.keys(G.fx).length >= 2;
         table = [
-          ['wide', 13], ['slow', 10], ['shield', 10], ['magnet', 8], ['coin', 14],
-          ['double', 9], ['vortex', 7], ['life', 4],
-          ['multi', crowdedBalls ? 2 : 7], ['swarm', crowdedBalls ? 0 : 3],
-          ['split', crowdedBalls ? 1 : 4],
-          ['laser', heavyFx ? 3 : 7], ['rocket', heavyFx ? 2 : 5], ['fire', heavyFx ? 2 : 4],
-          ['giant', heavyFx ? 3 : 6], ['bolt', heavyFx ? 3 : 6], ['bombball', heavyFx ? 2 : 4],
-          ['acid', 6], ['freeze', 6], ['nova_full', 3]
+          ['laser', heavyFx ? 5 : 11], ['rocket', heavyFx ? 4 : 10], ['fire', heavyFx ? 4 : 8],
+          ['giant', heavyFx ? 6 : 11], ['bolt', heavyFx ? 6 : 11], ['bombball', heavyFx ? 5 : 9],
+          ['acid', 10], ['freeze', 10], ['vortex', 8], ['double', 11], ['nova_full', 6],
+          ['multi', crowdedBalls ? 3 : 10], ['swarm', crowdedBalls ? 1 : 5], ['split', crowdedBalls ? 2 : 7]
         ].filter(t => t[1] > 0);
       } else {
+        // Campaign, Maze, Random, Boss Rush & Timed: 100% special high-impact power-ups only
         table = [
-          ['wide', 10], ['multi', 9], ['swarm', 6], ['slow', 8], ['laser', 8], ['rocket', 7],
-          ['fire', 7], ['giant', 8], ['bolt', 8], ['bombball', 7], ['acid', 7], ['split', 7],
-          ['freeze', 6], ['vortex', 6], ['double', 8], ['magnet', 6], ['shield', 6],
-          ['nova_full', 4], ['life', 3], ['coin', 9]
+          ['multi', 12], ['swarm', 9], ['laser', 11], ['rocket', 11], ['fire', 10],
+          ['giant', 11], ['bolt', 11], ['bombball', 10], ['acid', 10], ['split', 10],
+          ['freeze', 9], ['vortex', 8], ['double', 9], ['nova_full', 6]
         ];
       }
       const dCfg = DIFFS[S.set.diff || 'classic'] || DIFFS.classic;
@@ -9491,119 +9490,249 @@
       buildSprites(G.wi); resize(); ensureBallsBelowGrid();
     }
 
-    /* ---------- PREDICTIVE TACTICAL AI SPECTATE ENGINE ---------- */
+    /* ---------- GRANDMASTER PHYSICS-SIMULATING AI SPECTATE ENGINE ---------- */
     const AI_POWER_VAL = {
-      life: 130, swarm: 120, multi: 115, fire: 110, nova_full: 108, laser: 102, rocket: 102,
-      bombball: 98, bolt: 96, giant: 92, split: 90, acid: 88, wide: 84, shield: 82, double: 78,
-      vortex: 74, freeze: 70, slow: 66, magnet: 56, coin: 46
+      life: 145, swarm: 135, multi: 130, fire: 125, laser: 112, rocket: 112,
+      bombball: 108, bolt: 105, giant: 100, split: 96, acid: 92, wide: 88, shield: 86, double: 82,
+      vortex: 78, freeze: 72, slow: 66, magnet: 54, coin: 46
     };
-    function predictBallLanding(ball, targetY) {
+    function aiRayHit(ox, oy, dx, dy, r, opts) {
+      let bestT = 1e9, hit = null;
+      const maxDist = opts.maxDist || 920;
+      // 1. Arena walls & ceiling
+      if (dx < -1e-5) { const t = (r - ox) / dx; if (t > 1 && t < bestT) { bestT = t; hit = { kind: 'left', nx: 1, ny: 0 }; } }
+      else if (dx > 1e-5) { const t = (VW - r - ox) / dx; if (t > 1 && t < bestT) { bestT = t; hit = { kind: 'right', nx: -1, ny: 0 }; } }
+      if (dy < -1e-5) { const t = (topWall + r - oy) / dy; if (t > 1 && t < bestT) { bestT = t; hit = { kind: 'top', nx: 0, ny: 1 }; } }
+      if (opts.stopY !== undefined && dy > 1e-5 && oy <= opts.stopY) {
+        const t = (opts.stopY - oy) / dy;
+        if (t >= 0 && t < bestT) { bestT = t; hit = { kind: 'pad', nx: 0, ny: -1 }; }
+      }
+      // 2. Flying Supply Drone
+      if (opts.checkEntities && G.drone) {
+        const dr = G.drone;
+        const minX = dr.x - dr.w / 2 - r, maxX = dr.x + dr.w / 2 + r, minY = dr.y - dr.h / 2 - r, maxY = dr.y + dr.h / 2 + r;
+        const tx1 = Math.abs(dx) < 1e-6 ? (ox >= minX && ox <= maxX ? -1e9 : 1e9) : (minX - ox) / dx;
+        const tx2 = Math.abs(dx) < 1e-6 ? 1e9 : (maxX - ox) / dx;
+        const ty1 = Math.abs(dy) < 1e-6 ? (oy >= minY && oy <= maxY ? -1e9 : 1e9) : (minY - oy) / dy;
+        const ty2 = Math.abs(dy) < 1e-6 ? 1e9 : (maxY - oy) / dy;
+        const tmin = Math.max(Math.min(tx1, tx2), Math.min(ty1, ty2)), tmax = Math.min(Math.max(tx1, tx2), Math.max(ty1, ty2));
+        if (tmax >= Math.max(2, tmin) && tmin > 1 && tmin < bestT) { bestT = tmin; hit = { kind: 'drone', obj: dr }; }
+      }
+      // 3. Multiball Orbs & Entry Portals (circle intersection)
+      if (opts.checkEntities && G.orbs) {
+        for (const ob of G.orbs) {
+          if (!ob.alive || (opts.skipSet && opts.skipSet.has(ob))) continue;
+          const fx = ox - ob.x, fy = oy - ob.y, rad = ob.r + r;
+          const b = fx * dx + fy * dy, c = fx * fx + fy * fy - rad * rad, disc = b * b - c;
+          if (disc >= 0) {
+            const t = -b - Math.sqrt(disc);
+            if (t > 2 && t < bestT) { bestT = t; hit = { kind: 'orb', obj: ob }; }
+          }
+        }
+      }
+      if (opts.checkEntities && G.portals) {
+        for (const pt of G.portals) {
+          if (pt.isExit || (opts.skipSet && opts.skipSet.has(pt))) continue;
+          const fx = ox - pt.x, fy = oy - pt.y, rad = pt.r * 0.88 + r;
+          const b = fx * dx + fy * dy, c = fx * fx + fy * fy - rad * rad, disc = b * b - c;
+          if (disc >= 0) {
+            const t = -b - Math.sqrt(disc);
+            if (t > 2 && t < bestT) { bestT = t; hit = { kind: 'portal', obj: pt }; }
+          }
+        }
+      }
+      // 4. Bricks (exact slab ray-AABB intersection)
+      if (opts.checkBricks && G.bricks) {
+        const invDx = Math.abs(dx) > 1e-6 ? 1 / dx : 1e9;
+        const invDy = Math.abs(dy) > 1e-6 ? 1 / dy : 1e9;
+        const bricks = opts.brickList || G.bricks;
+        for (let i = 0; i < bricks.length; i++) {
+          const br = bricks[i];
+          if (!br.alive || (opts.skipSet && opts.skipSet.has(br))) continue;
+          const bw = br.w || BW, bh = br.h || BH;
+          const minX = br.rx - r, maxX = br.rx + bw + r, minY = br.y - r, maxY = br.y + bh + r;
+          let tx1, tx2, ty1, ty2;
+          if (Math.abs(dx) < 1e-6) { if (ox < minX || ox > maxX) continue; tx1 = -1e9; tx2 = 1e9; }
+          else { const a = (minX - ox) * invDx, b0 = (maxX - ox) * invDx; tx1 = a < b0 ? a : b0; tx2 = a < b0 ? b0 : a; }
+          if (Math.abs(dy) < 1e-6) { if (oy < minY || oy > maxY) continue; ty1 = -1e9; ty2 = 1e9; }
+          else { const a = (minY - oy) * invDy, b0 = (maxY - oy) * invDy; ty1 = a < b0 ? a : b0; ty2 = a < b0 ? b0 : a; }
+          const tmin = tx1 > ty1 ? tx1 : ty1, tmax = tx2 < ty2 ? tx2 : ty2;
+          if (tmax >= Math.max(1.5, tmin) && tmin > 1.5 && tmin < bestT) {
+            bestT = tmin;
+            const sideHit = tx1 > ty1;
+            hit = { kind: 'brick', obj: br, nx: sideHit ? (dx > 0 ? -1 : 1) : 0, ny: sideHit ? 0 : (dy > 0 ? -1 : 1) };
+          }
+        }
+      }
+      if (!hit || bestT > maxDist) return null;
+      return { ...hit, t: bestT, x: ox + dx * bestT, y: oy + dy * bestT };
+    }
+    function aiBrickMeta() {
+      let minY = VH, maxY = topWall;
+      const list = [];
+      const dense = G.bricks.length > 180;
+      for (let i = 0; i < G.bricks.length; i++) {
+        const b = G.bricks[i];
+        if (!b.alive) continue;
+        const bot = b.y + (b.h || BH);
+        if (b.y < minY) minY = b.y;
+        if (bot > maxY) maxY = bot;
+        // Keep every special/steel/frontier brick; thin interior micro-bricks slightly only in 300+ brick mazes for locked 60fps
+        if (!dense || b.code !== 1 || (i & 1) === 0 || b.r <= 2 || b.r >= 17) list.push(b);
+      }
+      return { minY, maxY, list };
+    }
+    function predictBallLanding(ball, targetY, meta) {
       let x = ball.x, y = ball.y, vx = ball.vx, vy = ball.vy, r = ball.r || BALL_R;
       const spd = Math.hypot(vx, vy);
       if (spd < 1) return { x, t: 9.0, rising: false };
-      let elapsed = 0;
-      for (let bounce = 0; bounce < 6 && elapsed < 3.6; bounce++) {
-        let tHit = 1e9, hitKind = '';
-        if (vy > 1e-4 && y <= targetY) {
-          const ty = (targetY - y) / vy;
-          if (ty >= 0 && ty < tHit) { tHit = ty; hitKind = 'pad'; }
-        }
-        if (vx < -1e-4) {
-          const tl = (r - x) / vx;
-          if (tl > 1e-5 && tl < tHit) { tHit = tl; hitKind = 'left'; }
-        } else if (vx > 1e-4) {
-          const tr = (VW - r - x) / vx;
-          if (tr > 1e-5 && tr < tHit) { tHit = tr; hitKind = 'right'; }
-        }
-        if (vy < -1e-4) {
-          const tt = (topWall + r - y) / vy;
-          if (tt > 1e-5 && tt < tHit) { tHit = tt; hitKind = 'top'; }
-        }
-        if (tHit > 1e8) break;
-        x += vx * tHit; y += vy * tHit; elapsed += tHit;
-        if (hitKind === 'pad') return { x: clamp(x, r + 2, VW - r - 2), t: elapsed, rising: false };
-        if (hitKind === 'left') { x = r; vx = Math.abs(vx); }
-        else if (hitKind === 'right') { x = VW - r; vx = -Math.abs(vx); }
-        else if (hitKind === 'top') { y = topWall + r; vy = Math.abs(vy); }
-      }
-      return { x: clamp(x, r + 2, VW - r - 2), t: Math.max(elapsed, 2.8), rising: vy < 0 };
-    }
-    function hasSteelBetween(x1, y1, x2, y2) {
-      if (!G || !G.bricks) return false;
-      const dx = x2 - x1, dy = y2 - y1;
-      for (const b of G.bricks) {
-        if (!b.alive || b.code !== 5) continue;
-        const minX = b.rx - 4, maxX = b.rx + (b.w || BW) + 4, minY = b.y - 4, maxY = b.y + (b.h || BH) + 4;
-        let t0 = 0, t1 = 1;
-        const clip = (p, q) => {
-          if (Math.abs(p) < 1e-6) return q >= 0;
-          const r = q / p;
-          if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
-          else { if (r < t0) return false; if (r < t1) t1 = r; }
-          return true;
-        };
-        if (clip(-dx, x1 - minX) && clip(dx, maxX - x1) && clip(-dy, y1 - minY) && clip(dy, maxY - y1) && t0 <= t1 && t1 > 0.04 && t0 < 0.96) {
-          return true;
-        }
-      }
-      return false;
-    }
-    function findBestAiTarget(fromX, fromY) {
-      let best = { x: VW / 2, y: TOP + 60, ang: 0, score: -1e9, label: 'RALLY' };
-      const evalShot = (tx, ty, baseScore, label) => {
-        const dy = fromY - ty;
-        if (dy < 26) return;
-        const directBlocked = hasSteelBetween(fromX, fromY, tx, ty);
-        if (!directBlocked) {
-          const ang = Math.atan2(tx - fromX, dy);
-          if (Math.abs(ang) <= 1.15) {
-            const sc = baseScore - Math.abs(ang) * 20;
-            if (sc > best.score) best = { x: tx, y: ty, ang, score: sc, label };
+      let dx = vx / spd, dy = vy / spd, elapsed = 0;
+      const useBricks = G.balls.length <= 8 && (y <= meta.maxY + 18 || dy < 0);
+      const maxBounces = useBricks ? 4 : 5;
+      for (let bnc = 0; bnc < maxBounces && elapsed < 3.4; bnc++) {
+        const checkBr = useBricks && bnc < 2 && (y <= meta.maxY + 24 || dy < 0);
+        const h = aiRayHit(x, y, dx, dy, r, { stopY: targetY, checkBricks: checkBr, checkEntities: checkBr, brickList: meta.list, maxDist: (3.5 - elapsed) * spd });
+        if (!h) break;
+        elapsed += h.t / spd;
+        x = h.x; y = h.y;
+        if (h.kind === 'pad') return { x: clamp(x, r + 2, VW - r - 2), t: elapsed, rising: false };
+        if (h.kind === 'portal') {
+          const dest = G.portals.find(o => o.pairId === h.obj.pairId && o.isExit);
+          if (dest && dest.outX !== undefined) {
+            const om = Math.hypot(dest.outX, dest.outY) || 1;
+            dx = dest.outX / om; dy = dest.outY / om;
+            x = dest.x + dx * (dest.r + r + 3); y = dest.y + dy * (dest.r + r + 3);
+            continue;
           }
         }
-        // Test left & right wall bank shots to bypass steel shields or curve into upper pockets
-        for (const bx of [-tx + 12, 2 * VW - tx - 12]) {
-          const ang = Math.atan2(bx - fromX, dy);
-          if (Math.abs(ang) > 1.12) continue;
-          const wallX = bx < 0 ? 6 : VW - 6;
-          const frac = (wallX - fromX) / ((bx - fromX) || 1);
-          if (frac <= 0.05 || frac >= 0.95) continue;
-          const wallY = fromY - dy * frac;
-          if (!hasSteelBetween(fromX, fromY, wallX, wallY) && !hasSteelBetween(wallX, wallY, tx, ty)) {
-            const sc = baseScore - 16 - Math.abs(ang) * 16;
-            if (sc > best.score) best = { x: tx, y: ty, ang, score: sc, label: 'BANK ' + label };
+        if (h.kind === 'orb') { x += dx * 4; y += dy * 4; continue; }
+        if (h.kind === 'brick' && G.fx.fire && h.obj.code !== 5) { x += dx * 6; y += dy * 6; continue; }
+        if (h.nx) dx = -dx;
+        if (h.ny) dy = -dy;
+        // Enforce antiFlat so predicted trajectory matches real engine physics
+        if (Math.abs(dy) < 0.18) { dy = (dy < 0 ? -1 : 1) * 0.18; dx = (dx < 0 ? -1 : 1) * Math.sqrt(1 - dy * dy); }
+        x += dx * 1.2; y += dy * 1.2;
+      }
+      return { x: clamp(x, r + 2, VW - r - 2), t: Math.max(elapsed, 2.6), rising: dy < 0 };
+    }
+    function aiEvalShot(startX, startY, ang, r, meta) {
+      let ox = startX, oy = startY, dx = Math.sin(ang), dy = -Math.cos(ang);
+      const pts = [{ x: ox, y: oy }];
+      const skipSet = new Set();
+      let score = 0, label = 'RALLY', targetX = ox + dx * 140, targetY = Math.max(topWall + 20, oy + dy * 140);
+      let hitAnyBreakable = false, hitBank = false, reachedTop = false;
+      const cleanup = G.breakable <= 6;
+      const isFire = !!G.fx.fire;
+      const maxSteps = isFire ? 6 : 4;
+      for (let step = 0; step < maxSteps; step++) {
+        const decay = step === 0 ? 1.0 : step === 1 ? 0.78 : step === 2 ? 0.52 : 0.34;
+        const h = aiRayHit(ox, oy, dx, dy, r, { checkBricks: true, checkEntities: true, brickList: meta.list, skipSet, maxDist: 780 });
+        if (!h) break;
+        pts.push({ x: h.x, y: h.y });
+        if (h.kind === 'drone') {
+          score += 360 * decay; label = 'SNIPE UFO'; targetX = h.x; targetY = h.y; hitAnyBreakable = true;
+          skipSet.add(h.obj); ox = h.x + dx * 4; oy = h.y + dy * 4; continue;
+        }
+        if (h.kind === 'orb') {
+          const ov = h.obj.type === 'mul3' ? 340 : h.obj.type === 'mul2' ? 300 : 265;
+          score += ov * decay; label = 'SNIPE ORB'; targetX = h.x; targetY = h.y; hitAnyBreakable = true;
+          skipSet.add(h.obj); ox = h.x + dx * 4; oy = h.y + dy * 4; continue;
+        }
+        if (h.kind === 'portal') {
+          const dest = G.portals.find(o => o.pairId === h.obj.pairId && o.isExit);
+          skipSet.add(h.obj);
+          if (dest) {
+            const hasVaultBricks = G.bricks.some(b => b.alive && b.code !== 5 && b.y < h.obj.y - 30);
+            score += (hasVaultBricks ? 225 : 40) * decay; label = 'PORTAL WARP'; targetX = h.x; targetY = h.y; hitAnyBreakable = true;
+            const om = Math.hypot(dest.outX || 0.9, dest.outY || 0.25) || 1;
+            dx = (dest.outX || 0.9) / om; dy = (dest.outY || 0.25) / om;
+            ox = dest.x + dx * (dest.r + r + 3); oy = dest.y + dy * (dest.r + r + 3);
+            pts.push({ x: dest.x, y: dest.y });
+            continue;
           }
         }
-      };
-      if (G.drone) evalShot(G.drone.x, G.drone.y, 260, 'UFO');
-      if (G.orbs) {
-        for (const ob of G.orbs) if (ob.alive) evalShot(ob.x, ob.y, ob.type === 'mul3' ? 235 : 215, 'ORB');
-      }
-      if (G.portals) {
-        for (const pt of G.portals) {
-          if (pt.isExit) continue;
-          const hasHighBricks = G.bricks.some(b => b.alive && b.code !== 5 && b.y < pt.y - 40);
-          if (hasHighBricks) evalShot(pt.x, pt.y, 165, 'PORTAL');
+        if (h.kind === 'left' || h.kind === 'right') {
+          hitBank = true; dx = -dx; ox = h.x + dx * 1.5; oy = h.y + dy * 1.5; continue;
+        }
+        if (h.kind === 'top') {
+          // Huge strategic breakthrough bonus if shot threads a sky-chute and reaches above the brick wall!
+          if (!reachedTop && meta.minY > topWall + 10) {
+            reachedTop = true;
+            score += 215 * decay;
+            if (!hitAnyBreakable) { label = 'SKY CHUTE'; targetX = h.x; targetY = h.y; }
+          }
+          dy = -dy; ox = h.x + dx * 1.5; oy = h.y + dy * 1.5; continue;
+        }
+        if (h.kind === 'brick') {
+          const br = h.obj;
+          skipSet.add(br);
+          if (br.code === 5 && !isFire) {
+            if (!hitAnyBreakable && step === 0) score -= 75;
+            if (h.nx) dx = -dx; if (h.ny) dy = -dy;
+            ox = h.x + dx * 1.5; oy = h.y + dy * 1.5;
+            continue;
+          }
+          let bv = 95;
+          if (br.code === 9 || br.code === 10) bv = 270;
+          else if (br.code === 12) bv = 260;
+          else if (br.code === 11) bv = 240;
+          else if (br.code === 4) bv = 230;
+          else if (br.code === 7) bv = 225;
+          else if (br.code === 8) bv = 220;
+          else if (br.code === 6) bv = 150;
+          if (br.hp === 1) bv += 42;
+          if (cleanup) bv += 110;
+          if (dy > 0) bv += 55; // Top-down ceiling cascade bonus!
+          if (hitBank && !hitAnyBreakable) bv += 18;
+          score += bv * decay;
+          if (!hitAnyBreakable) {
+            hitAnyBreakable = true;
+            targetX = br.rx + (br.w || BW) / 2; targetY = br.y + (br.h || BH) / 2;
+            label = br.code === 8 ? 'SNIPE CORE' : (br.code === 4 ? 'DETONATE BOMB' : (br.code === 7 ? 'CRACK GIFT' : (br.code === 9 || br.code === 10 ? 'BREACH PLUG' : (br.code === 11 || br.code === 12 ? 'FIRE LASER' : (reachedTop ? 'TOP CASCADE' : (hitBank ? 'BANK SHOT' : (cleanup ? 'FINAL SNIPE' : 'COMBO STRIKE')))))));
+          }
+          if (isFire && br.code !== 5) {
+            ox = h.x + dx * 4; oy = h.y + dy * 4;
+            continue;
+          }
+          if (h.nx) dx = -dx; if (h.ny) dy = -dy;
+          ox = h.x + dx * 1.5; oy = h.y + dy * 1.5;
         }
       }
-      const cleanupMode = G.breakable <= 6;
-      const stride = G.bricks.length > 140 ? 2 : 1;
-      for (let i = 0; i < G.bricks.length; i += stride) {
-        const b = G.bricks[i];
-        if (!b.alive || b.code === 5) continue;
-        const bx = b.rx + (b.w || BW) / 2, by = b.y + (b.h || BH) / 2;
-        let sc = 75;
-        if (b.code === 12) sc = 195;
-        else if (b.code === 11) sc = 185;
-        else if (b.code === 9 || b.code === 10) sc = 190;
-        else if (b.code === 4) sc = 175;
-        else if (b.code === 7) sc = 170;
-        else if (b.code === 8) sc = 165;
-        else if (b.code === 6) sc = 125;
-        if (cleanupMode) sc += 80;
-        sc += Math.max(0, (320 - by) * 0.08) - Math.min(25, (b.hp - 1) * 1.4);
-        const lbl = b.code === 8 ? 'CORE' : (b.code === 4 ? 'BOMB' : (b.code === 7 ? 'GIFT' : (b.code === 11 || b.code === 12 ? 'LASER' : (cleanupMode ? 'SNIPE' : 'TARGET'))));
-        evalShot(bx, by, sc, lbl);
+      if (!hitAnyBreakable && !reachedTop) score -= 90;
+      return { score, label, pts, targetX, targetY };
+    }
+    function aiFindBestPaddleShot(landX, padY, pw, maxAng, r, curSpd, meta) {
+      const maxRel = curSpd > 500 ? 0.62 : curSpd > 420 ? 0.72 : 0.80;
+      const minX = pw / 2 + 4, maxX = VW - pw / 2 - 4;
+      let best = { score: -1e9, rel: 0, padX: clamp(landX, minX, maxX), label: 'INTERCEPT', pts: null, targetX: landX, targetY: TOP + 60 };
+      const samples = 17;
+      for (let i = 0; i < samples; i++) {
+        const rel = lerp(-maxRel, maxRel, i / (samples - 1));
+        const padX = landX - rel * (pw / 2);
+        if (padX < minX || padX > maxX) continue;
+        const ang = rel * maxAng;
+        const ev = aiEvalShot(landX, padY - r - 1, ang, r, meta);
+        // Slight preference for safe interior paddle contact when scores tie
+        const totalScore = ev.score - Math.abs(rel) * 16;
+        if (totalScore > best.score) {
+          best = { score: totalScore, rel, padX, label: ev.label, pts: ev.pts, targetX: ev.targetX, targetY: ev.targetY };
+        }
+      }
+      return best;
+    }
+    function aiFindBestLaunch(launchY, pw, r, meta) {
+      const minX = pw / 2 + 12, maxX = VW - pw / 2 - 12;
+      let best = { score: -1e9, x: VW / 2, ang: 0.15, label: 'OPENING SHOT', pts: null, targetX: VW / 2, targetY: TOP + 60 };
+      const xs = [];
+      for (let k = 0; k < 9; k++) xs.push(lerp(minX, maxX, k / 8));
+      if (G.mode === 'megabrick' && G.entryX) xs.push(clamp(G.entryX, minX, maxX));
+      for (const lx of xs) {
+        for (let a = -9; a <= 9; a += 2) {
+          const ang = a * 0.11;
+          const ev = aiEvalShot(lx, launchY - r - 1, ang, r, meta);
+          const sc = ev.score - Math.abs(ang) * 10;
+          if (sc > best.score) best = { score: sc, x: lx, ang, label: ev.label, pts: ev.pts, targetX: ev.targetX, targetY: ev.targetY };
+        }
       }
       return best;
     }
@@ -9613,114 +9742,134 @@
       const minX = pw / 2 + 4, maxX = VW - pw / 2 - 4;
       const maxAng = S.set.edgeAngleMode === 'extreme' ? 1.26 : S.set.edgeAngleMode === 'sharp' ? 1.15 : 1.04;
       const playing = G.state === 'play';
+      const meta = aiBrickMeta();
 
-      // 1. Tactical Nova Blast deployment
-      if (playing && G.novaCharge >= 100) {
-        const criticalDanger = G.hazards.length >= 2 || G.balls.some(b => !b.sticky && b.vy > 0 && b.y > p.y - 36 && Math.abs(b.x - p.x) > pw * 0.72);
-        if (G.breakable >= 6 || criticalDanger) triggerNovaBlast();
-      }
 
-      // 2. Smart Pre-Launch Aiming & Firing for sticky balls
+      // 2. Grandmaster Pre-Launch Planner (scans arena positions & angles via real raycaster)
       const stickyBall = G.balls.find(b => b.sticky);
       if (stickyBall) {
         const launchY = pb.baseY;
-        const tgt = findBestAiTarget(p.x, launchY - stickyBall.r);
-        let desiredLaunchX = clamp(tgt.x, minX + 18, maxX - 18);
-        if (G.mode === 'megabrick' && G.entryX) desiredLaunchX = clamp(G.entryX, minX + 10, maxX - 10);
-        const bestFromSpot = findBestAiTarget(desiredLaunchX, launchY - stickyBall.r);
-        const moveSpd = 540;
-        const stepX = clamp(desiredLaunchX - p.x, -moveSpd * dt, moveSpd * dt);
-        p.tx = clamp(p.x + stepX, minX, maxX);
+        if (!G.aiLaunchPlan || G.aiLaunchPlan.bricksRef !== G.bricks || G.aiLaunchPlan.brk !== G.breakable) {
+          const plan = aiFindBestLaunch(launchY, pw, stickyBall.r, meta);
+          G.aiLaunchPlan = { ...plan, bricksRef: G.bricks, brk: G.breakable };
+        }
+        const lp = G.aiLaunchPlan;
+        const moveSpd = 680;
+        p.tx = clamp(p.x + clamp(lp.x - p.x, -moveSpd * dt, moveSpd * dt), minX, maxX);
         p.ty = launchY;
-        const wantAng = clamp(bestFromSpot.ang, -1.12, 1.12);
-        G.aimAngle = lerp(G.aimAngle || 0, wantAng, 1 - Math.exp(-14 * dt));
-        G.aiTarget = { x: bestFromSpot.x, y: bestFromSpot.y, landX: desiredLaunchX, label: 'AIM ' + bestFromSpot.label };
-        G.aiAction = 'AIM ' + bestFromSpot.label;
-        G.aiLaunchT = (G.aiLaunchT ?? 0.3) - dt;
-        if (Math.abs(p.x - desiredLaunchX) < 12 && Math.abs((G.aimAngle || 0) - wantAng) < 0.08 && G.aiLaunchT <= 0) {
+        G.aimAngle = lerp(G.aimAngle || 0, clamp(lp.ang, -1.14, 1.14), 1 - Math.exp(-18 * dt));
+        G.aiTarget = { x: lp.targetX, y: lp.targetY, landX: lp.x, pts: lp.pts, label: 'AIM ' + lp.label };
+        G.aiAction = 'AIM ' + lp.label;
+        G.aiLaunchT = (G.aiLaunchT ?? 0.28) - dt;
+        if (Math.abs(p.x - lp.x) < 8 && Math.abs((G.aimAngle || 0) - clamp(lp.ang, -1.14, 1.14)) < 0.06 && G.aiLaunchT <= 0) {
+          G.aiLaunchPlan = null;
+          G.aiPlan = null;
           launchBalls();
-          G.aiLaunchT = 0.28;
+          G.aiLaunchT = 0.22;
         }
         return;
       }
 
-      // 3. Evaluate all active balls & pick the most urgent landing prediction
-      let bestBall = null, bestPred = null, bestUrgency = 1e9;
+      // 3. Predict landings for all active balls & detect multi-ball rescue opportunities
+      const preds = [];
       for (const b of G.balls) {
         if (b.sticky) continue;
-        const pred = predictBallLanding(b, p.y - b.r);
-        const urg = (b.vy > 0 ? pred.t : pred.t + 2.2) + (b.y < p.y - 10 ? 0 : 5);
-        if (urg < bestUrgency) { bestUrgency = urg; bestBall = b; bestPred = pred; }
+        const pr = predictBallLanding(b, p.y - b.r, meta);
+        const urg = (b.vy > 0 ? pr.t : pr.t + 2.4) + (b.y > p.y + 8 ? 6 : 0);
+        preds.push({ ball: b, pred: pr, urg });
       }
-      if (!bestBall || !bestPred) return;
-
-      const tgt = findBestAiTarget(bestPred.x, p.y - bestBall.r);
+      if (!preds.length) return;
+      preds.sort((a, b) => a.urg - b.urg);
+      const primary = preds[0], bestBall = primary.ball, bestPred = primary.pred;
       const curSpd = ballSpeed();
-      const safeEdgeFrac = curSpd > 460 ? 0.28 : 0.37;
-      const desiredAng = clamp(tgt.ang, -maxAng * 0.85, maxAng * 0.85);
-      const aimOff = clamp((desiredAng / maxAng) * (pw * 0.45), -pw * safeEdgeFrac, pw * safeEdgeFrac);
-      let desiredX = clamp(bestPred.x - aimOff, minX, maxX);
-      let desiredY = pb.baseY;
-      let actionLabel = tgt.label;
 
-      // Vertical tactical adjustment
-      if (S.set.verticalPaddle !== false) {
-        if (curSpd > 435 && bestPred.t < 0.7) desiredY = Math.min(pb.maxY, pb.baseY + 20);
-        else if (G.breakable <= 5 && curSpd < 420 && bestPred.t > 0.35) desiredY = Math.max(pb.minY, pb.baseY - 34);
+      // Cache the 17-ray shot optimization cleanly (recompute every 65ms or when ball/board changes)
+      const needReplan = !G.aiPlan || G.aiPlan.ball !== bestBall || G.aiPlan.bricksRef !== G.bricks || G.aiPlan.brk !== G.breakable || Math.abs(G.aiPlan.landX - bestPred.x) > 10 || (G.t - G.aiPlan.at > 0.065);
+      if (needReplan) {
+        const shot = aiFindBestPaddleShot(bestPred.x, p.y, pw, maxAng, bestBall.r, curSpd, meta);
+        G.aiPlan = { ...shot, ball: bestBall, landX: bestPred.x, bricksRef: G.bricks, brk: G.breakable, at: G.t };
       }
 
-      // 4. Opportunistic Positive Power-Up Interception (strictly when return-to-ball is guaranteed safe!)
+      let desiredX = G.aiPlan.padX;
+      let desiredY = pb.baseY;
+      let actionLabel = G.aiPlan.label;
+      let drawPts = G.aiPlan.pts;
+      let drawTx = G.aiPlan.targetX, drawTy = G.aiPlan.targetY;
+
+      // Dual-Ball Simultaneous Catch: if a 2nd ball lands within 0.22s & fits inside paddle span, catch BOTH!
+      if (preds.length >= 2) {
+        const sec = preds[1];
+        if (sec.ball.vy > 0 && bestBall.vy > 0 && Math.abs(sec.pred.t - bestPred.t) < 0.22) {
+          const span = Math.abs(sec.pred.x - bestPred.x);
+          if (span < pw * 0.84) {
+            desiredX = clamp((sec.pred.x + bestPred.x) / 2, minX, maxX);
+            actionLabel = 'DOUBLE CATCH';
+          }
+        }
+      }
+
+      // Vertical tactical control (step up to cut rallies short, pull back against extreme speed)
+      if (S.set.verticalPaddle !== false) {
+        if (curSpd > 460 && bestPred.t < 0.65) desiredY = Math.min(pb.maxY, pb.baseY + 20);
+        else if (G.breakable <= 5 && curSpd < 440 && bestPred.t > 0.32 && bestBall.y < pb.baseY - 70) desiredY = Math.max(pb.minY, pb.baseY - 40);
+      }
+
+      // 4. Smart Positive Power-Up Interception (with exact round-trip travel-time safety verification!)
       let chasingDrop = false;
       const dropSpd = (152 + (G.mode === 'endless' ? G.wave * 4 : 0)) * clamp((S.set.dropSpeedPct ?? 100) / 100, 0.6, 1.5);
-      const aiCruise = 760;
+      const aiSpeedRef = 1050;
       let bestDrop = null, bestDropScore = 0;
       for (const d of G.drops) {
         const pInfo = POWERS[d.type];
-        if (!pInfo || pInfo.bad) continue;
-        if (d.y < TOP + 30 || d.y > p.y + PH) continue;
-        const tDrop = Math.max(0.04, (p.y - d.y) / Math.max(60, dropSpd));
-        const tToDrop = Math.abs(d.x - p.x) / aiCruise;
-        const tBackToBall = Math.abs(desiredX - d.x) / aiCruise;
-        const multiAbundance = G.balls.length >= 3;
-        const safeWindow = (tToDrop <= tDrop + 0.08) && (multiAbundance || (Math.max(tToDrop, tDrop) + tBackToBall + 0.14 < bestPred.t));
-        if (safeWindow) {
-          const sc = (AI_POWER_VAL[d.type] || 60) - tDrop * 12;
+        if (!pInfo || pInfo.bad || d.type === 'nova_full') continue;
+        if (d.y < TOP + 25 || d.y > p.y + PH) continue;
+        const tDrop = Math.max(0.03, (p.y - d.y) / Math.max(60, dropSpd));
+        const tToDrop = Math.abs(d.x - p.x) / aiSpeedRef;
+        const tBack = Math.abs(desiredX - d.x) / aiSpeedRef;
+        const multiSafe = G.balls.length >= 3;
+        const guaranteedSafe = (tToDrop <= tDrop + 0.08) && (multiSafe || (Math.max(tToDrop, tDrop) + tBack + 0.11 < bestPred.t));
+        if (guaranteedSafe) {
+          const sc = (AI_POWER_VAL[d.type] || 60) - tDrop * 10;
           if (sc > bestDropScore) { bestDropScore = sc; bestDrop = d; }
         }
       }
       if (bestDrop) {
         desiredX = clamp(bestDrop.x, minX, maxX);
-        actionLabel = 'POWER ' + (POWERS[bestDrop.type]?.name || 'DROP').split(' ')[0].toUpperCase();
+        if (S.set.verticalPaddle !== false && bestDrop.y < p.y - 12 && bestDrop.y > pb.minY + 10) {
+          desiredY = clamp(bestDrop.y + 8, pb.minY, pb.maxY);
+        }
+        actionLabel = 'CATCH ' + (POWERS[bestDrop.type]?.name || 'POWER').split(' ')[0].toUpperCase();
+        drawTx = bestDrop.x; drawTy = bestDrop.y; drawPts = null;
         chasingDrop = true;
       }
 
-      // 5. Offensive Twin Laser / Homing Rocket sweeping when ball is high
-      if (!chasingDrop && (G.fx.laser || G.fx.rocket) && bestPred.t > 0.65) {
-        let laserTarget = null, bestDist = 1e9;
-        for (const br of G.bricks) {
+      // 5. Offensive Twin Laser / Homing Rocket sweeping when ball has plenty of airtime
+      if (!chasingDrop && (G.fx.laser || G.fx.rocket) && bestPred.t > 0.55) {
+        let laserX = null, bestScore = -1e9;
+        for (const br of meta.list) {
           if (!br.alive || br.code === 5) continue;
           const cx = br.rx + (br.w || BW) / 2;
-          const d = Math.abs(cx - p.x) + (br.code === 8 || br.code === 4 ? -40 : 0);
-          if (d < bestDist) { bestDist = d; laserTarget = cx; }
+          const prio = (br.code === 8 || br.code === 4 || br.code === 7 ? 140 : 60) - Math.abs(cx - p.x) * 0.45;
+          if (prio > bestScore) { bestScore = prio; laserX = cx; }
         }
-        if (laserTarget !== null) {
-          const emitOff = G.fx.laser ? pw * 0.36 : 0;
-          const cand1 = clamp(laserTarget - emitOff, minX, maxX), cand2 = clamp(laserTarget + emitOff, minX, maxX);
-          desiredX = Math.abs(cand1 - p.x) < Math.abs(cand2 - p.x) ? cand1 : cand2;
+        if (laserX !== null) {
+          const off = G.fx.laser ? pw * 0.38 : 0;
+          const c1 = clamp(laserX - off, minX, maxX), c2 = clamp(laserX + off, minX, maxX);
+          desiredX = Math.abs(c1 - p.x) < Math.abs(c2 - p.x) ? c1 : c2;
           actionLabel = 'LASER SWEEP';
         }
       }
 
-      // 6. Active Trap Capsule & Boss Plasma Hazard Dodging
+      // 6. Active Red Trap Capsule & Boss Plasma Hazard Dodging
       const dangers = [];
       for (const h of G.hazards) {
-        if (h.vy > 10 && h.y < p.y + PH && h.y > p.y - 240) {
+        if (h.vy > 10 && h.y < p.y + PH && h.y > p.y - 250) {
           const th = Math.max(0.02, (p.y - h.y) / h.vy);
           if (th < 0.72) dangers.push({ x: clamp(h.x + h.vx * th, 8, VW - 8), t: th, pad: h.r + 16 });
         }
       }
       for (const d of G.drops) {
-        if (POWERS[d.type]?.bad && d.y < p.y + PH && d.y > p.y - 200) {
+        if (POWERS[d.type]?.bad && d.y < p.y + PH && d.y > p.y - 210) {
           const td = Math.max(0.02, (p.y - d.y) / Math.max(60, dropSpd));
           if (td < 0.68) dangers.push({ x: d.x, t: td, pad: 22 });
         }
@@ -9732,26 +9881,26 @@
           const rightSafe = clamp(dg.x + clearance + 6, minX, maxX);
           const canLeft = Math.abs(leftSafe - dg.x) >= clearance - 4;
           const canRight = Math.abs(rightSafe - dg.x) >= clearance - 4;
-          const ballCritical = bestPred.t < 0.24 && G.balls.length === 1 && G.shield === 0;
+          const ballCritical = bestPred.t < 0.22 && G.balls.length === 1 && G.shield === 0;
           if (!ballCritical) {
             if (canLeft && canRight) desiredX = Math.abs(leftSafe - bestPred.x) < Math.abs(rightSafe - bestPred.x) ? leftSafe : rightSafe;
             else if (canLeft) desiredX = leftSafe;
             else if (canRight) desiredX = rightSafe;
-            actionLabel = 'DODGING HAZARD';
+            actionLabel = 'DODGE HAZARD';
           } else {
-            // Catch ball on safe outer wing while sidestepping the trap/plasma!
-            const wingShift = clamp(bestPred.x + (bestPred.x > dg.x ? pw * 0.34 : -pw * 0.34), minX, maxX);
+            const wingShift = clamp(bestPred.x + (bestPred.x > dg.x ? pw * 0.36 : -pw * 0.36), minX, maxX);
             if (Math.abs(wingShift - dg.x) > Math.abs(desiredX - dg.x)) { desiredX = wingShift; actionLabel = 'SPLIT DODGE'; }
           }
         }
       }
 
-      // 7. Fluid, Pro-Speed Actuator
+      // 7. Zero-Lag High-Precision Actuator (no double-lerp sluggishness!)
       const urgent = bestPred.t < 0.26;
-      const maxStep = (urgent ? 1120 : 800) * dt;
-      p.tx = clamp(p.x + clamp(desiredX - p.x, -maxStep, maxStep), minX, maxX);
-      p.ty = clamp(p.y + clamp(desiredY - p.y, -380 * dt, 380 * dt), pb.minY, pb.maxY);
-      G.aiTarget = { x: chasingDrop && bestDrop ? bestDrop.x : tgt.x, y: chasingDrop && bestDrop ? bestDrop.y : tgt.y, landX: bestPred.x, label: actionLabel };
+      const maxStepX = (urgent ? 1480 : 1080) * dt;
+      const maxStepY = 520 * dt;
+      p.tx = clamp(p.x + clamp(desiredX - p.x, -maxStepX, maxStepX), minX, maxX);
+      p.ty = clamp(p.y + clamp(desiredY - p.y, -maxStepY, maxStepY), pb.minY, pb.maxY);
+      G.aiTarget = { x: drawTx, y: drawTy, landX: bestPred.x, pts: drawPts, label: actionLabel };
       G.aiAction = actionLabel;
     }
 
@@ -9843,7 +9992,7 @@
         if (Math.abs(p.w - tw) > .5) { p.w = tw; p.x = clamp(p.x, p.w / 2 + 4, VW - p.w / 2 - 4); buildPaddleSprite() }
         p.tx = clamp(p.tx, p.w / 2 + 4, VW - p.w / 2 - 4);
         const prevY = p.y;
-        if (drag && !drag.aimOnly && S.set.paddleSmoothing !== 'weighted') {
+        if ((drag && !drag.aimOnly && S.set.paddleSmoothing !== 'weighted') || G.aiMode) {
           p.x = p.tx;
           p.y = p.ty;
         } else {
@@ -10639,15 +10788,22 @@
         const at = G.aiTarget, py = G.paddle.y;
         ctx.save();
         // Predicted landing diamond on paddle line
-        ctx.strokeStyle = '#00F5D4'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.78;
+        ctx.strokeStyle = '#00F5D4'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.82;
         ctx.beginPath();
         ctx.moveTo(at.landX, py - 9); ctx.lineTo(at.landX + 6, py - 3); ctx.lineTo(at.landX, py + 3); ctx.lineTo(at.landX - 6, py - 3); ctx.closePath();
         ctx.stroke();
-        // Subtle tactical target reticle
-        ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(0, 245, 212, 0.34)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(at.landX, py - 6); ctx.lineTo(at.x, at.y); ctx.stroke();
+        // Multi-bounce simulated shot trajectory path
+        ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(0, 245, 212, 0.42)'; ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        if (at.pts && at.pts.length >= 2) {
+          ctx.moveTo(at.pts[0].x, at.pts[0].y);
+          for (let k = 1; k < at.pts.length; k++) ctx.lineTo(at.pts[k].x, at.pts[k].y);
+        } else {
+          ctx.moveTo(at.landX, py - 6); ctx.lineTo(at.x, at.y);
+        }
+        ctx.stroke();
         ctx.setLineDash([]);
-        ctx.strokeStyle = '#A3E635'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = '#A3E635'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.88;
         ctx.beginPath(); ctx.arc(at.x, at.y, 10 + Math.sin(G.t * 8) * 1.8, 0, 7); ctx.stroke();
         // Compact top-left AI telemetry pill
         const pillTxt = '🤖 AI PILOT · ' + (G.aiAction || 'ACTIVE');
@@ -10891,13 +11047,13 @@
         ['target', 'Launch & Aim Guide', 'Tap or press Space to launch. Use the trajectory guide & paddle edges for sharp angles.', '#A3E635'],
         ['zap', 'Unlimited Climb', 'Clear infinite levels, defeat bosses, customize every setting & climb unlimited ranks!', '#FF3D8A']
       ];
-      const legend = Object.keys(POWERS).map(id => {
+      const legend = Object.keys(POWERS).filter(id => !POWERS[id].dull).map(id => {
         const p = POWERS[id];
         return '<div class="leg-item' + (p.bad ? ' bad' : '') + '"><span class="leg-ic" style="background:' + (p.bad ? '#FF1E42' : p.color) + '">' + icon(p.icon) + '</span><div><b>' + p.name + (p.bad ? '<span class="leg-trap-tag">⚠ TRAP</span>' : '') + '</b><p>' + p.desc + '</p></div></div>'
       }).join('');
       openSheet('<div class="grabber"></div><div class="sheet-head"><div class="sheet-kicker" style="color:var(--cyan)">HOW TO PLAY</div><h2 class="sheet-title">BrickPop Nova Ultimate</h2></div>' +
         '<div class="help-steps">' + steps.map(s => '<div class="hstep"><span class="hs-ic" style="background:' + s[3] + '">' + icon(s[0]) + '</span><div><b>' + s[1] + '</b><p>' + s[2] + '</p></div></div>').join('') + '</div>' +
-        '<div class="sec-title" style="margin-top:4px">ALL 23 POWER-UPS &amp; TRAPS</div><div class="legend">' + legend + '</div>' +
+        '<div class="sec-title" style="margin-top:4px">SPECIAL POWER-UPS &amp; TRAPS (14 ELITE + 3 TRAPS)</div><div class="legend">' + legend + '</div>' +
         '<div class="hazard-note">' + icon('alert') + ' Red-ringed capsules are traps — dodge them! Keys 1–7 activate owned boosters mid-game.</div>' +
         '<div class="sheet-btns"><button class="btn btn-primary" data-action="close-sheet">' + icon('check') + ' Got It</button></div>', 'help', 'close-sheet');
     }
@@ -10981,7 +11137,7 @@
         '<button class="mode bossrush" data-action="start-bossrush"><span class="m-ic">' + icon('crown') + '</span><b>Boss Rush</b><span>All Bosses · Best: ' + fmt(S.stats.bossRushBest || 0) + '</span></button>' +
         '<button class="mode dailyc" data-action="start-daily"><span class="m-ic">' + icon('calendar') + '</span><b>Daily Challenge</b><span>' + (S.daily.challengeDone ? 'Completed today ✓' : 'New cosmic board today!') + '</span></button>' +
         '<button class="mode studio" data-action="open-editor"><span class="m-ic">' + icon('wand') + '</span><b>Level Studio</b><span>Build, Share &amp; Play Custom</span></button>' +
-        '<button class="mode help" data-action="help"><span class="m-ic">' + icon('info') + '</span><b>How to Play</b><span>Controls, Bricks &amp; 23 Powers</span></button></div>' +
+        '<button class="mode help" data-action="help"><span class="m-ic">' + icon('info') + '</span><b>How to Play</b><span>Controls, Bricks &amp; Special Powers</span></button></div>' +
 
         '<div class="strip"><div class="stat-chip s1"><b>' + totalStars() + '</b><span>Total Stars</span></div><div class="stat-chip s2"><b>' + fmt(S.stats.bricks) + '</b><span>Bricks Broken</span></div><div class="stat-chip s3"><b>×' + S.stats.bestCombo + '</b><span>Best Combo</span></div></div>' +
         '<div class="card tip-card">' + icon('sparkles') + '<span id="tipText">' + TIPS[0] + '</span></div>' +
@@ -11070,7 +11226,7 @@
         '<div class="card balance" style="margin-top:10px"><span class="b-ic">' + icon('coin') + '</span><div><b>' + fmt(S.coins) + '</b><span>coin balance · +' + Math.round((coinMultiplier() - 1) * 100) + '% Coin Bonus Active</span></div></div>' +
         '<div class="sec-title">SCULPTED PADDLE &amp; BALL ARMORY (' + S.skins.length + ' / ' + SKINS.length + ' UNLOCKED)</div>' + filterBar + '<div class="skins-row">' + skins + '</div>' +
         '<div class="sec-title">PERMANENT TECH WORKSHOP (6 UPGRADES)</div><div class="card">' + upgHtml + '</div>' +
-        '<div class="sec-title">TACTICAL BOOSTERS (7 TYPES · KEYS 1–7)</div><div class="card">' + items + '</div>' +
+        '<div class="sec-title">SPECIAL POWER-UP BOOSTERS (7 ELITE · KEYS 1–7)</div><div class="card">' + items + '</div>' +
         '<p class="foot">Workshop upgrades and all ' + SKINS.length + ' skins stay unlocked permanently across all game modes!</p>';
       animateShopSkinPreviews(performance.now() * 0.001, true);
     }
@@ -11418,7 +11574,7 @@
         '<button class="btn btn-ghost btn-sm" data-action="reset-settings" style="width:100%;margin-bottom:9px">' + icon('restart') + ' Restore Default Settings (Keep Progress)</button>' +
         '<button class="btn btn-danger btn-sm" data-action="reset-progress" style="width:100%">' + icon('trash') + ' Erase All Progress &amp; Save Data</button></div>' +
 
-        '<div class="card about"><b>BRICKPOP NOVA ULTIMATE</b>Unlimited Levels &amp; Ranks · 8 Modes · 23 Power-Ups · 100% Offline<br>💛 Dedicated to my little <b>Muhib Ullah</b>' +
+        '<div class="card about"><b>BRICKPOP NOVA ULTIMATE</b>Unlimited Levels &amp; Ranks · 8 Modes · Special Power-Ups · 100% Offline<br>💛 Dedicated to my little <b>Muhib Ullah</b>' +
         '<div class="copy-box"><b>&copy; 2026 Yasin Ullah — Bannu Software Solutions</b><br>WhatsApp: 0336-1593533<br>Copying, modification, redistribution, or reuse is strictly prohibited without explicit permission and attribution to the original author (Yasin Ullah).</div></div>';
     }
 
@@ -11427,10 +11583,10 @@
       { label: '+120 Coins', type: 'coins', val: 120, color: '#FFC53D' },
       { label: 'Fireball ×1', type: 'boost', val: 'fire', color: '#FF8A3D' },
       { label: '+150 Rank XP', type: 'xp', val: 150, color: '#22D3EE' },
-      { label: 'Triple Ball ×1', type: 'boost', val: 'multi', color: '#A3E635' },
-      { label: '+220 Coins', type: 'coins', val: 220, color: '#8B5CF6' },
-      { label: 'Twin Lasers ×1', type: 'boost', val: 'laser', color: '#FF3D8A' },
-      { label: 'Safety Shield ×1', type: 'boost', val: 'shield', color: '#38BDF8' },
+      { label: 'Ball Storm ×1', type: 'boost', val: 'swarm', color: '#00F5D4' },
+      { label: 'Homing Rockets', type: 'boost', val: 'rocket', color: '#F97316' },
+      { label: 'Chain Lightning', type: 'boost', val: 'bolt', color: '#FDE047' },
+      { label: 'Blast Ball ×1', type: 'boost', val: 'bombball', color: '#EF4444' },
       { label: 'JACKPOT 500', type: 'coins', val: 500, color: '#E879F9' }
     ];
     let wheelRot = 0, wheelSpinning = false, wheelTimer = null;
@@ -11607,7 +11763,7 @@
         '<p>' + m[2] + '</p></button>'
       ).join('');
       openSheet('<div class="grabber"></div><div class="sheet-head"><div class="sheet-kicker" style="color:#00F5D4">PREDICTIVE PHYSICS NEURAL PILOT</div><h2 class="sheet-title">🤖 AI Spectate Mode</h2></div>' +
-        '<p style="font-size:12px;color:var(--muted);margin-bottom:11px">The AI calculates exact multi-bounce ball landings, executes bank shots around steel, hunts orbs/drones/power-ups, sweeps lasers, unleashes Nova Blasts, and dodges traps &amp; boss plasma. Tap <b>🤖 AI ON</b> or press <b>V</b> anytime to take control!</p>' +
+        '<p style="font-size:12px;color:var(--muted);margin-bottom:11px">The AI calculates exact multi-bounce ball landings, executes bank shots around steel, hunts orbs/drones/power-ups, sweeps lasers, and dodges traps &amp; boss plasma (pure skill — never uses ⚡ Nova Blast!). Tap <b>🤖 AI ON</b> or press <b>V</b> anytime to take control!</p>' +
         '<div class="btn-row" style="margin-bottom:12px">' +
         '<button class="btn ' + (autoOn ? 'btn-cyan' : 'btn-ghost') + ' btn-sm" data-action="spectate-opt" data-arg="aiAutoNext">' + icon('play') + ' Auto-Next: ' + (autoOn ? 'ON' : 'OFF') + '</button>' +
         '<button class="btn ' + (hudOn ? 'btn-cyan' : 'btn-ghost') + ' btn-sm" data-action="spectate-opt" data-arg="aiShowOverlay">' + icon('eye') + ' Tactical HUD: ' + (hudOn ? 'ON' : 'OFF') + '</button></div>' +
