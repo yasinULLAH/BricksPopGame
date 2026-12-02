@@ -70,7 +70,7 @@ if (workbox) {
     },
     {
         "url": "index.html",
-        "revision": "a5b97e71c37df50df2865072b1c06cfb"
+        "revision": "a2327916db7ff35c44d844afb7102e40"
     },
     {
         "url": "index.html.bak",
@@ -118,7 +118,7 @@ if (workbox) {
     },
     {
         "url": "sw.js",
-        "revision": "b2b3d1b51b6b1a3e9e7305223cec25fa"
+        "revision": "9c76288d8004db97d1badc7b2d42da3e"
     }
 ]);
 

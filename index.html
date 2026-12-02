@@ -6067,11 +6067,7 @@
         if (diffKey === 'frantic' && m[midR][4] && m[midR][6]) { m[midR][4] = 8; m[midR][6] = 8; }
         const orbs = [{ c: 0.7, r: 0.5, type: 'add3', label: '+3', color: '#FF8A2B' }, { c: 9.3, r: 0.5, type: 'add3', label: '+3', color: '#FF8A2B' }];
         const bumpers = (wi % 2 === 0 || diffKey === 'frantic') ? [{ c: 1.5, r: rows + 0.6, color: '#FFD166', rPx: 14 }, { c: 8.5, r: rows + 0.6, color: '#FFD166', rPx: 14 }] : [];
-        const bossSide = (sector % 2 === 0);
-        const portals = (wi % 2 === 1) ? [
-          { pairId: 0, c: bossSide ? 1.4 : 8.6, r: rows - 0.15, color: '#00F5D4', outX: bossSide ? 0.4 : -0.4, outY: -0.92 },
-          { pairId: 0, c: bossSide ? 8.4 : 1.6, r: 0.85, color: '#00F5D4', outX: bossSide ? -0.92 : 0.92, outY: 0.28, isExit: true }
-        ] : [];
+        const portals = [];
         lvlData = buildBricks(m, rows, {
           rng, wi, li, absWorld, sector, boss: true, hueMap, orbs, bumpers, portals, topOffset,
           toughP: clamp((.14 + wi * .04 + sector * .05) * dCfg.armorMult, .05, .52), hardP: clamp((.06 + wi * .028 + sector * .05) * dCfg.heavyMult, 0, .4),
@@ -6193,15 +6189,11 @@
           else if ((c === 1 || c === 9) && r >= 1 && r <= rows - 3) m[r][c] = diffKey === 'chill' ? 1 : 2;
           else if (r >= 2 && r <= rows - 2 && c >= 2 && c <= 8) m[r][c] = (r === 3 && c === 5) ? 12 : ((r + c) % 4 === 0 ? 6 : 1);
         }
-        // Carved flank portal alcoves with clean paddle sightlines -> upper vault interior
-        const portals = variant === 1 ? [
-          { pairId: 0, c: 1.35, r: rows - 0.55, color: '#00F5D4', outX: 0.35, outY: -0.94 },
-          { pairId: 0, c: 2.9, r: 1.35, color: '#00F5D4', outX: 0.92, outY: 0.26, isExit: true },
-          { pairId: 1, c: 8.65, r: rows - 0.55, color: '#FF3D8A', outX: -0.35, outY: -0.94 },
-          { pairId: 1, c: 7.1, r: 1.35, color: '#FF3D8A', outX: -0.92, outY: 0.26, isExit: true }
-        ] : [
-          { pairId: 0, c: variant === 0 ? 1.45 : 8.55, r: rows - 0.55, color: '#00F5D4', outX: variant === 0 ? 0.35 : -0.35, outY: -0.94 },
-          { pairId: 0, c: variant === 0 ? 7.4 : 2.6, r: 1.35, color: '#00F5D4', outX: variant === 0 ? -0.92 : 0.92, outY: 0.26, isExit: true }
+        // Single precision skill-gated flank warp (requires carving side lane or banking a tight wall shot)
+        const leftSide = (variant !== 2);
+        const portals = [
+          { pairId: 0, c: leftSide ? 0.85 : 9.15, r: 3.4, rPx: 10.5, color: '#00F5D4', outX: leftSide ? 0.5 : -0.5, outY: -0.86 },
+          { pairId: 0, c: leftSide ? 8.3 : 1.7, r: 2.1, rPx: 10.5, color: '#00F5D4', outX: leftSide ? -0.82 : 0.82, outY: 0.52, isExit: true }
         ];
         const orbs = [{ c: 5, r: 4.5, type: 'mul2' }];
         lvlData = buildBricks(m, rows, {
@@ -6255,11 +6247,7 @@
           if (r === rows - 1 && (c === 0 || c === 10)) continue;
           m[r][c] = (r === 1 || r === rows - 1) ? (diffKey === 'chill' ? 1 : 2) : (r === 4 && (c === 2 || c === 8)) ? 4 : 1;
         }
-        // Mid-canyon wormhole entry shoots cleanly into the upper canopy above both towers
-        const portals = [
-          { pairId: 0, c: 5, r: 5.4, color: '#A855F7', outX: 0, outY: -1 },
-          { pairId: 0, c: 5, r: 0.72, color: '#A855F7', outX: (absWorld % 2 === 0 ? 0.92 : -0.92), outY: 0.25, isExit: true }
-        ];
+        const portals = [];
         const bumpers = [{ c: 1.8, r: rows + 0.35, color: '#FACC15', rPx: 14 }, { c: 8.2, r: rows + 0.35, color: '#22D3EE', rPx: 14 }];
         const orbs = [{ c: 2, r: 0.35, type: 'add3' }, { c: 8, r: 0.35, type: 'mul2' }];
         lvlData = buildBricks(m, rows, {
@@ -6315,11 +6303,7 @@
         }
         if (diffKey === 'frantic') { m[4][3] = 8; m[4][7] = 8; }
         const bumpers = [{ c: 2.8, r: 8.85, color: wHues[0], rPx: 13 }, { c: 7.2, r: 8.85, color: wHues[2], rPx: 13 }];
-        const citLeft = (absWorld % 2 === 0);
-        const portals = [
-          { pairId: 0, c: citLeft ? 1.15 : 8.85, r: 7.1, color: '#00F5D4', outX: citLeft ? 0.35 : -0.35, outY: -0.93 },
-          { pairId: 0, c: citLeft ? 7.6 : 2.4, r: 1.15, color: '#00F5D4', outX: citLeft ? -0.92 : 0.92, outY: 0.28, isExit: true }
-        ];
+        const portals = [];
         const orbs = [{ c: 2.5, r: 1, type: 'add3' }, { c: 7.5, r: 1, type: 'mul2' }];
         lvlData = buildBricks(m, rows, {
           rng, wi, li, absWorld, sector, boss: false, orbs, bumpers, portals, topOffset, colorMode: 'sym',
@@ -6378,10 +6362,7 @@
         if (wave % 3 === 1 && res.orbs.length) orbs = [{ ...res.orbs[0], type: 'add3', label: '+3', color: '#FF8A2B' }];
       }
       const bumpers = (wave >= 3 && wave % 2 === 1) ? [{ c: 1.5, r: rows + 0.65, color: wHues[0], rPx: 13 }, { c: 8.5, r: rows + 0.65, color: wHues[2], rPx: 13 }] : [];
-      const portals = (wave >= 6 && wave % 4 === 2 && dCfg.steelMult > 0) ? [
-        { pairId: 0, c: 1.4, r: rows - 0.15, color: '#00F5D4', outX: 0.4, outY: -0.92 },
-        { pairId: 0, c: 7.8, r: 0.85, color: '#00F5D4', outX: -0.92, outY: 0.26, isExit: true }
-      ] : [];
+      const portals = [];
       return {
         wi, absWorld: wave - 1, sector, li: Math.min(14, wave), boss: false, name, rows,
         ...buildBricks(mask, rows, {
@@ -6780,18 +6761,7 @@
       if (cfg.bumpers >= 3) {
         bumpers.push({ c: 5, r: rows + 1.15, color: '#FACC15', rPx: 14 });
       }
-      if (cfg.portals >= 1) {
-        portals.push(
-          { pairId: 0, c: 1.35, r: rows - 0.2, color: '#00F5D4', outX: 0.4, outY: -0.92 },
-          { pairId: 0, c: 3.4, r: 0.95, color: '#00F5D4', outX: 0.92, outY: 0.26, isExit: true }
-        );
-      }
-      if (cfg.portals >= 2) {
-        portals.push(
-          { pairId: 1, c: 8.65, r: rows - 0.2, color: '#FF3D8A', outX: -0.4, outY: -0.92 },
-          { pairId: 1, c: 6.6, r: 0.95, color: '#FF3D8A', outX: -0.92, outY: 0.26, isExit: true }
-        );
-      }
+
 
       if (rng() < 0.45) {
         for (let r = 0; r < rows; r++) grid[r].reverse();
@@ -7288,18 +7258,7 @@
 
         // Difficulty-driven Warp Portals & Extra Orbs
         if (isEasy && orbs.length < 4) placeOrb(11, 2, 'add3');
-        if (cfg.portals >= 1 && portals.length === 0) {
-          portals.push(
-            { pairId: 0, x: gx(1), y: gy(Rw - 1.5), r: 12, color: '#00F5D4', outX: 0.45, outY: -0.89, pulseT: 0 },
-            { pairId: 0, x: gx(12), y: gy(0.4), r: 12, color: '#00F5D4', outX: 0.85, outY: 0.4, isExit: true, pulseT: 0 }
-          );
-        }
-        if (cfg.portals >= 2 && portals.length < 4) {
-          portals.push(
-            { pairId: 1, x: gx(C - 2), y: gy(Rw - 1.5), r: 12, color: '#FF3D8A', outX: -0.45, outY: -0.89, pulseT: 0 },
-            { pairId: 1, x: gx(6), y: gy(1.2), r: 12, color: '#FF3D8A', outX: 0.75, outY: 0.65, isExit: true, pulseT: 0 }
-          );
-        }
+
 
         if (rng() < 0.45) {
           for (let r = 0; r < Rw; r++) { grid[r].reverse(); colMap[r].reverse(); doorMap[r].reverse(); outerMap[r].reverse(); }
@@ -7650,18 +7609,7 @@
       if (cfg.bumpers >= 3) {
         bumpers.push({ x: cxAt(4), y: cyAt(Rw + 0.85), r: 14, color: '#FACC15', pts: 35, hitT: 0 });
       }
-      if (cfg.portals >= 1) {
-        portals.push(
-          { pairId: 0, x: cxAt(1.05), y: cyAt(Rw - 0.35), r: 12.5, color: '#00F5D4', outX: 0.4, outY: -0.92, pulseT: 0 },
-          { pairId: 0, x: cxAt(3.6), y: cyAt(0.7), r: 12.5, color: '#00F5D4', outX: 0.92, outY: 0.26, isExit: true, pulseT: 0 }
-        );
-      }
-      if (cfg.portals >= 2) {
-        portals.push(
-          { pairId: 1, x: cxAt(6.95), y: cyAt(Rw - 0.35), r: 12.5, color: '#FF3D8A', outX: -0.4, outY: -0.92, pulseT: 0 },
-          { pairId: 1, x: cxAt(5.4), y: cyAt(0.7), r: 12.5, color: '#FF3D8A', outX: -0.92, outY: 0.26, isExit: true, pulseT: 0 }
-        );
-      }
+
       // Place 2 accessible low-HP Gift bricks in lower rows so power-ups kickstart rallies cleanly
       const numGiftSpots = [[Rw - 2, 2], [Rw - 2, 6], [Rw - 1, 2], [Rw - 1, 6], [Rw - 3, 4]];
       let ngPlaced = 0;
@@ -10264,7 +10212,7 @@
           if (G.portals && G.portals.length && !(b.portalCd > 0)) {
             for (const pt of G.portals) {
               if (pt.isExit) continue;
-              const dx = b.x - pt.x, dy = b.y - pt.y, hitR = b.r + pt.r * 0.9;
+              const dx = b.x - pt.x, dy = b.y - pt.y, hitR = b.r + pt.r * 0.72;
               if (dx * dx + dy * dy <= hitR * hitR) {
                 const dest = G.portals.find(o => o.pairId === pt.pairId && o.isExit && o !== pt) || G.portals.find(o => o.pairId === pt.pairId && o !== pt);
                 if (dest) {
