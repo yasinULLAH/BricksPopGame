@@ -278,6 +278,8 @@
     body.light-theme .chip-btn.boost-ic .b-cnt { background: #0F172A; color: #FFFFFF }
     body.light-theme .fx-chip { background: #FFFFFF }
     body.light-theme .nova-btn { background: #FFFFFF; color: var(--cyan); border-color: var(--cyan) }
+    body.light-theme .ai-btn { background: #FFFFFF; color: var(--violet2); border-color: var(--violet2) }
+    body.light-theme .ai-btn.active { background: var(--grad-acid); color: #07121A; border-color: #16A34A }
     body.light-theme .tpad-btn { background: rgba(255, 255, 255, .9); color: var(--text); border-color: var(--line2) }
     body.light-theme .tpad-btn.mid { background: rgba(2, 132, 199, .15); color: var(--cyan); border-color: var(--cyan) }
     body.light-theme .keys-card { background: rgba(255, 255, 255, .92) }
@@ -3752,6 +3754,29 @@
     @keyframes novapulse {
       to { transform: scale(1.06); box-shadow: 0 0 24px rgba(34, 211, 238, .95) }
     }
+    .ai-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-d);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(20, 12, 34, .88);
+      border: 1px solid rgba(167, 139, 250, .48);
+      color: #DDD2FF;
+      white-space: nowrap;
+      pointer-events: auto;
+      transition: transform .14s, box-shadow .2s, background .2s;
+    }
+    .ai-btn:active { transform: scale(.93) }
+    .ai-btn.active {
+      background: var(--grad-acid);
+      color: #07121A;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(163, 230, 53, .65);
+    }
     #touchPad {
       position: absolute;
       left: 12px;
@@ -3817,6 +3842,11 @@
     }
     .mode.numbricks .m-ic { color: #FBBF24 }
     body.light-theme .mode.numbricks::before { background: linear-gradient(150deg, rgba(245, 158, 11, .22), #FFFFFF 70%) }
+    .mode.spectate::before {
+      background: linear-gradient(150deg, rgba(0, 245, 212, .34), rgba(139, 92, 246, .26) 52%, rgba(20, 13, 38, .94) 78%), var(--surface);
+    }
+    .mode.spectate .m-ic { color: #00F5D4 }
+    body.light-theme .mode.spectate::before { background: linear-gradient(150deg, rgba(6, 182, 212, .22), #FFFFFF 70%) }
     .rand-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4320,6 +4350,12 @@
         min-height: 24px;
         white-space: nowrap
       }
+      .ai-btn {
+        flex: none;
+        padding: 3px 8px;
+        font-size: 10px;
+        min-height: 24px
+      }
 
       #hudFx {
         flex: none;
@@ -4566,6 +4602,7 @@
 <div class="key-row"><span>Launch / Pause</span><kbd>SPACE</kbd></div>
 <div class="key-row"><span>Use booster</span><span><kbd>1</kbd>–<kbd>7</kbd></span></div>
 <div class="key-row"><span>Nova Blast</span><kbd>E</kbd> / <kbd>SHIFT</kbd></div>
+<div class="key-row"><span>AI Spectate</span><kbd>V</kbd></div>
 <div class="key-row"><span>Pause / Resume</span><span><kbd>P</kbd> / <kbd>ESC</kbd></span></div>
 <div class="key-row"><span>Restart</span><kbd>R</kbd></div>
 <div class="key-row"><span>Fullscreen</span><kbd>F</kbd></div>
@@ -4621,6 +4658,7 @@
 <div id="hudLives"></div>
 <div id="hudCombo"><span id="comboMult">×2</span><i id="comboBar"></i></div>
 <button aria-label="Nova Blast Ultimate" class="nova-btn" data-action="nova" id="novaBtn" title="Nova Blast Ultimate (E / Shift)"><i class="nv-fill" id="novaFill" style="width:0%"></i><span id="novaTxt" style="position:relative;z-index:1">⚡ 0%</span></button>
+<button aria-label="Toggle AI Spectate Mode" class="ai-btn" data-action="toggle-ai" id="aiBtn" title="AI Spectate Auto-Play (V)">🤖 AI</button>
 <div id="hudFx"></div>
 </div>
 <div id="boostBar">
@@ -4936,31 +4974,31 @@
     const NUM_TIERS = {
       easy: {
         id: 'easy', label: 'Easy', color: '#34D399', icon: 'leaf',
-        lives: 4, speed: 315, paddle: 110, minHp: 3, maxHp: 11, hitDropEvery: 12,
-        orbs: 4, lasers: 2, bombs: 3, bumpers: 2, portals: 0, steelBaffle: false, movingRows: 0, cores: 0, startBalls: 1, dropMult: 1.35, trapAllow: false,
+        lives: 4, speed: 315, paddle: 110, minHp: 3, maxHp: 9, hitDropEvery: 8,
+        orbs: 4, lasers: 2, bombs: 3, bumpers: 2, portals: 0, steelBaffle: false, movingRows: 0, cores: 0, startBalls: 1, dropMult: 1.4, trapAllow: false,
         coinBonus: 105, xpBonus: 135,
-        desc: '3–11 HP · 4 lives · frequent power drops, bombs, lasers & bumpers'
+        desc: '3–9 HP · 4 lives · rapid power-up drops, gifts, bombs & bumpers'
       },
       medium: {
         id: 'medium', label: 'Medium', color: '#38BDF8', icon: 'zap',
-        lives: 3, speed: 355, paddle: 98, minHp: 8, maxHp: 26, hitDropEvery: 15,
-        orbs: 4, lasers: 2, bombs: 2, bumpers: 2, portals: 0, steelBaffle: true, movingRows: 0, cores: 0, startBalls: 1, dropMult: 1.15, trapAllow: false,
+        lives: 3, speed: 355, paddle: 98, minHp: 6, maxHp: 18, hitDropEvery: 10,
+        orbs: 4, lasers: 2, bombs: 2, bumpers: 2, portals: 0, steelBaffle: true, movingRows: 0, cores: 0, startBalls: 1, dropMult: 1.25, trapAllow: false,
         coinBonus: 165, xpBonus: 205,
-        desc: '8–26 HP · 3 lives · tactical baffles, laser relays & steady power drops'
+        desc: '6–18 HP · 3 lives · balanced counters, gift bricks & steady DPS drops'
       },
       hard: {
         id: 'hard', label: 'Hard', color: '#FFB020', icon: 'flame',
-        lives: 3, speed: 398, paddle: 86, minHp: 16, maxHp: 48, hitDropEvery: 19,
-        orbs: 3, lasers: 2, bombs: 2, bumpers: 2, portals: 1, steelBaffle: true, movingRows: 1, cores: 0, startBalls: 1, dropMult: 1.0, trapAllow: true,
+        lives: 3, speed: 398, paddle: 86, minHp: 10, maxHp: 30, hitDropEvery: 12,
+        orbs: 3, lasers: 2, bombs: 2, bumpers: 2, portals: 1, steelBaffle: true, movingRows: 1, cores: 0, startBalls: 1, dropMult: 1.12, trapAllow: true,
         coinBonus: 250, xpBonus: 310,
-        desc: '16–48 HP · sliding shield row, warp portal flank & high-DPS drops'
+        desc: '10–30 HP · sliding shield row, flank warp portal & high-DPS drops'
       },
       hardest: {
         id: 'hardest', label: 'Hardest', color: '#FF3D8A', icon: 'crown',
-        lives: 2, speed: 438, paddle: 78, minHp: 28, maxHp: 82, hitDropEvery: 23,
-        orbs: 3, lasers: 2, bombs: 2, bumpers: 3, portals: 2, steelBaffle: true, movingRows: 2, cores: 1, startBalls: 1, dropMult: 0.95, trapAllow: true,
+        lives: 2, speed: 438, paddle: 78, minHp: 16, maxHp: 46, hitDropEvery: 14,
+        orbs: 3, lasers: 2, bombs: 2, bumpers: 3, portals: 2, steelBaffle: true, movingRows: 2, cores: 1, startBalls: 1, dropMult: 1.05, trapAllow: true,
         coinBonus: 385, xpBonus: 470,
-        desc: '28–82 HP · 2 lives · dual portals, sliding shields & plasma boss core'
+        desc: '16–46 HP · 2 lives · twin flank portals, sliding shields & plasma core'
       }
     };
     const NUM_ARCHETYPES = [
@@ -5227,7 +5265,7 @@
         haptics: true, hapticStrength: 'medium',
         masterVol: 90, sfx: true, sfxVol: 100, soundTheme: 'arcade', sfxPitchVar: true, comboChimes: true, uiClickSfx: true, lowLifeAlertSfx: true,
         graphicsQuality: 'high', particlePct: 100, fx: true, trail: true, trailLength: 'normal', skinAnimSpeed: 'normal', arenaGrid: 'cyber', brickStyle: 'glossy', paddleGlowPct: 100, ballHaloPct: 100, comboConfetti: true, scanlines: true, dangerVignette: true, shake: true, shakePct: 100, hitFlash: true, bgStars: true, floatTexts: true, showBoostBar: true, showComboMeter: true, showNovaBtn: true, showLiveBricksLeft: true, compactHud: false, showFps: false,
-        theme: 'nova', highContrast: false, reducedMotion: false, colorblindMode: false, largeHud: false
+        theme: 'nova', highContrast: false, reducedMotion: false, colorblindMode: false, largeHud: false, aiShowOverlay: true, aiAutoNext: true
       };
     }
     function freshUpg() { return { magnetRad: 0, coinMult: 0, comboTime: 0, powDur: 0, critChance: 0, novaRate: 0 } }
@@ -5430,7 +5468,7 @@
     }
     function closeSheet(instant) {
       const root = $('#sheetRoot'); if (!UI.sheet && !root.innerHTML) return;
-      UI.sheet = null; UI.dismiss = null; clearInterval(UI.sheetTimer);
+      UI.sheet = null; UI.dismiss = null; clearInterval(UI.sheetTimer); clearInterval(UI.aiAutoTimer);
       if (instant) { root.classList.remove('open', 'closing'); root.innerHTML = ''; return }
       root.classList.add('closing');
       UI.closeT = setTimeout(() => { root.classList.remove('open', 'closing'); root.innerHTML = '' }, 240);
@@ -5909,8 +5947,8 @@
       const C = 9, Rw = 7, side = 16, gap = 4.2, bw = (VW - side * 2 - (C - 1) * gap) / C, bh = 27.5, topY = 44;
       const archs = ['sky_chute', 'diamond_core', 'twin_towers', 'chevron', 'hourglass', 'baffle_trap'];
       const arch = archs[(absWorld + sector * 2) % archs.length];
-      const minHp = Math.min(24, 3 + Math.floor(absWorld * 1.1) + sector * 5);
-      const maxHp = Math.min(60, 10 + Math.floor(absWorld * 2.4) + sector * 10);
+      const minHp = Math.min(10, 2 + Math.floor(absWorld * 0.6) + sector * 2);
+      const maxHp = Math.min(26, 6 + Math.floor(absWorld * 1.35) + sector * 4);
       const mask = Array.from({ length: Rw }, () => Array(C).fill(0));
       const orbs = [];
       const addOrb = (c, r, type) => orbs.push({
@@ -5926,10 +5964,17 @@
         else if (arch === 'hourglass') { const hw = Math.round(1.2 + Math.abs(r - cy) * 0.9); if (Math.abs(c - 4) <= hw && !(c === 4 && Math.abs(r - cy) < 0.7)) mask[r][c] = (r <= 1 || r >= Rw - 2) ? 2 : 1; }
         else { if (c >= 1 && c <= C - 2 && !(r === Rw - 1 && c >= 3 && c <= 5) && !(r === Rw - 2 && (c === 2 || c === 6))) mask[r][c] = (r === Rw - 2 && c >= 3 && c <= 5) ? 5 : (r <= 2 ? 2 : 1); }
       }
-      if (mask[3] && mask[3][2]) mask[3][2] = 4;
-      if (mask[3] && mask[3][6]) mask[3][6] = 4;
-      if (mask[2] && mask[2][4]) mask[2][4] = 11;
-      addOrb(0.4, 1, 'add3'); addOrb(7.6, 1, 'add3'); addOrb(4, 0.25, 'mul2');
+      // Place strategic bombs, laser relay, and accessible low-HP Gift power-up bricks for smooth arcade momentum
+      if (mask[3] && mask[3][2] && mask[3][2] !== 5) mask[3][2] = 4;
+      if (mask[3] && mask[3][6] && mask[3][6] !== 5) mask[3][6] = 4;
+      if (mask[2] && mask[2][4] && mask[2][4] !== 5) mask[2][4] = 11;
+      const giftSpots = [[Rw - 2, 2], [Rw - 2, 6], [Rw - 1, 2], [Rw - 1, 6], [4, 4]];
+      let giftsPlaced = 0;
+      for (const [gr, gc] of giftSpots) {
+        if (giftsPlaced >= 2) break;
+        if (mask[gr] && mask[gr][gc] && mask[gr][gc] === 1) { mask[gr][gc] = 7; giftsPlaced++; }
+      }
+      addOrb(0.6, 1.1, 'add3'); addOrb(7.4, 1.1, 'add3'); addOrb(4, 0.35, 'mul2');
       const bricks = []; let breakable = 0;
       for (let r = 0; r < Rw; r++) for (let c = 0; c < C; c++) {
         const k = mask[r][c]; if (!k) continue;
@@ -5938,10 +5983,15 @@
           bricks.push({ c, r, x: bx, y: by, rx: bx, w: bw, h: bh, micro: true, customCol: '#64748B', code: 5, mhp: 1, hp: 1, alive: true, unbreakable: true, moveAmp: 0, moveSpd: 1, movePh: 0 });
           continue;
         }
-        const rowF = 1 - (r / Math.max(1, Rw - 1)) * 0.4;
-        const mhp = (k === 4 || k === 9 || k === 11) ? Math.max(2, Math.round(minHp * 0.7)) : Math.max(minHp, Math.round(lerp(minHp, maxHp, clamp((k === 2 ? 0.62 : 0.25) + rng() * 0.35, 0, 1) * rowF)));
-        const col = k === 4 ? '#FF6B35' : k === 9 ? '#FACC15' : k === 11 ? '#00F5D4' : hpHeatColor(mhp, maxHp);
-        bricks.push({ c, r, x: bx, y: by, rx: bx, w: bw, h: bh, micro: true, showHp: true, hpRef: maxHp, customCol: col, code: k === 4 ? 4 : k === 9 ? 9 : k === 11 ? 11 : 2, mhp, hp: mhp, alive: true, moveAmp: 0, moveSpd: 1, movePh: 0 });
+        const rowF = 1 - (r / Math.max(1, Rw - 1)) * 0.56;
+        const isUtil = (k === 4 || k === 7 || k === 9 || k === 11);
+        const mhp = k === 7
+          ? Math.max(2, Math.min(3, Math.round(minHp * 0.55)))
+          : isUtil
+            ? Math.max(2, Math.round(minHp * 0.7))
+            : Math.max(minHp, Math.round(lerp(minHp, maxHp, clamp((k === 2 ? 0.58 : 0.18) + rng() * 0.32, 0, 1) * rowF)));
+        const col = k === 4 ? '#FF6B35' : k === 7 ? '#FF3D8A' : k === 9 ? '#FACC15' : k === 11 ? '#00F5D4' : hpHeatColor(mhp, maxHp);
+        bricks.push({ c, r, x: bx, y: by, rx: bx, w: bw, h: bh, micro: true, showHp: true, hpRef: maxHp, customCol: col, code: isUtil ? k : 2, mhp, hp: mhp, alive: true, moveAmp: 0, moveSpd: 1, movePh: 0 });
         breakable++;
       }
       const names = ['Monolith Counters', 'Prism Countdown', 'Twin Counter Towers', 'V-Wing Siege', 'Chrono Counters', 'Baffle Counters'];
@@ -5975,7 +6025,7 @@
         name = lvlData.name;
       } else if (cad.role === 'counter') {
         lvlData = buildCampaignCounterStage(rng, absWorld, wi, sector);
-        const hpScale = diffKey === 'chill' ? 0.65 : diffKey === 'frantic' ? 1.4 : 1;
+        const hpScale = diffKey === 'chill' ? 0.72 : diffKey === 'frantic' ? 1.22 : 1;
         if (hpScale !== 1) {
           lvlData.bricks.forEach(b => {
             if (b.code === 5 && diffKey === 'chill') { b.code = 9; b.unbreakable = false; b.customCol = '#FACC15'; b.mhp = 2; b.hp = 2; lvlData.breakable++; }
@@ -6006,9 +6056,10 @@
         if (diffKey === 'frantic' && m[midR][4] && m[midR][6]) { m[midR][4] = 8; m[midR][6] = 8; }
         const orbs = [{ c: 0.7, r: 0.5, type: 'add3', label: '+3', color: '#FF8A2B' }, { c: 9.3, r: 0.5, type: 'add3', label: '+3', color: '#FF8A2B' }];
         const bumpers = (wi % 2 === 0 || diffKey === 'frantic') ? [{ c: 1.5, r: rows + 0.6, color: '#FFD166', rPx: 14 }, { c: 8.5, r: rows + 0.6, color: '#FFD166', rPx: 14 }] : [];
+        const bossSide = (sector % 2 === 0);
         const portals = (wi % 2 === 1) ? [
-          { pairId: 0, c: 0.7, r: rows + 0.5, color: '#00F5D4', outX: 0.5, outY: -0.86 },
-          { pairId: 0, c: 5, r: -0.45, color: '#00F5D4', outX: 0.85, outY: 0.45, isExit: true }
+          { pairId: 0, c: bossSide ? 1.4 : 8.6, r: rows - 0.15, color: '#00F5D4', outX: bossSide ? 0.4 : -0.4, outY: -0.92 },
+          { pairId: 0, c: bossSide ? 8.4 : 1.6, r: 0.85, color: '#00F5D4', outX: bossSide ? -0.92 : 0.92, outY: 0.28, isExit: true }
         ] : [];
         lvlData = buildBricks(m, rows, {
           rng, wi, li, absWorld, sector, boss: true, hueMap, orbs, bumpers, portals, topOffset,
@@ -6128,17 +6179,18 @@
         for (let r = 0; r < rows; r++) for (let c = 1; c < COLS - 1; c++) {
           if (r === 0 && c >= 2 && c <= 8) m[r][c] = 6;
           else if (r === rows - 1 && c >= 2 && c <= 8) m[r][c] = (c === 5 ? 9 : (diffKey === 'chill' ? 2 : 5));
-          else if ((c === 1 || c === 9) && r >= 1 && r <= rows - 2) m[r][c] = diffKey === 'chill' ? 1 : 2;
+          else if ((c === 1 || c === 9) && r >= 1 && r <= rows - 3) m[r][c] = diffKey === 'chill' ? 1 : 2;
           else if (r >= 2 && r <= rows - 2 && c >= 2 && c <= 8) m[r][c] = (r === 3 && c === 5) ? 12 : ((r + c) % 4 === 0 ? 6 : 1);
         }
+        // Carved flank portal alcoves with clean paddle sightlines -> upper vault interior
         const portals = variant === 1 ? [
-          { pairId: 0, c: 0.5, r: rows + 0.7, color: '#00F5D4', outX: 0.4, outY: -0.9 },
-          { pairId: 0, c: 3.2, r: 1.5, color: '#00F5D4', outX: 0.85, outY: 0.4, isExit: true },
-          { pairId: 1, c: 9.5, r: rows + 0.7, color: '#FF3D8A', outX: -0.4, outY: -0.9 },
-          { pairId: 1, c: 6.8, r: 1.5, color: '#FF3D8A', outX: -0.85, outY: 0.4, isExit: true }
+          { pairId: 0, c: 1.35, r: rows - 0.55, color: '#00F5D4', outX: 0.35, outY: -0.94 },
+          { pairId: 0, c: 2.9, r: 1.35, color: '#00F5D4', outX: 0.92, outY: 0.26, isExit: true },
+          { pairId: 1, c: 8.65, r: rows - 0.55, color: '#FF3D8A', outX: -0.35, outY: -0.94 },
+          { pairId: 1, c: 7.1, r: 1.35, color: '#FF3D8A', outX: -0.92, outY: 0.26, isExit: true }
         ] : [
-          { pairId: 0, c: variant === 0 ? 0.6 : 9.4, r: rows + 0.6, color: '#00F5D4', outX: variant === 0 ? 0.4 : -0.4, outY: -0.9 },
-          { pairId: 0, c: 5, r: 1.5, color: '#00F5D4', outX: variant === 0 ? 0.8 : -0.8, outY: 0.45, isExit: true }
+          { pairId: 0, c: variant === 0 ? 1.45 : 8.55, r: rows - 0.55, color: '#00F5D4', outX: variant === 0 ? 0.35 : -0.35, outY: -0.94 },
+          { pairId: 0, c: variant === 0 ? 7.4 : 2.6, r: 1.35, color: '#00F5D4', outX: variant === 0 ? -0.92 : 0.92, outY: 0.26, isExit: true }
         ];
         const orbs = [{ c: 5, r: 4.5, type: 'mul2' }];
         lvlData = buildBricks(m, rows, {
@@ -6192,12 +6244,13 @@
           if (r === rows - 1 && (c === 0 || c === 10)) continue;
           m[r][c] = (r === 1 || r === rows - 1) ? (diffKey === 'chill' ? 1 : 2) : (r === 4 && (c === 2 || c === 8)) ? 4 : 1;
         }
+        // Mid-canyon wormhole entry shoots cleanly into the upper canopy above both towers
         const portals = [
-          { pairId: 0, c: 5, r: rows + 0.4, color: '#A855F7', outX: 0, outY: -1 },
-          { pairId: 0, c: 5, r: 0.1, color: '#A855F7', outX: (absWorld % 2 === 0 ? 0.85 : -0.85), outY: 0.4, isExit: true }
+          { pairId: 0, c: 5, r: 5.4, color: '#A855F7', outX: 0, outY: -1 },
+          { pairId: 0, c: 5, r: 0.72, color: '#A855F7', outX: (absWorld % 2 === 0 ? 0.92 : -0.92), outY: 0.25, isExit: true }
         ];
-        const bumpers = [{ c: 5, r: 4.5, color: '#FACC15', rPx: 14.5 }, { c: 5, r: 6.7, color: '#22D3EE', rPx: 13 }];
-        const orbs = [{ c: 2, r: 0.25, type: 'add3' }, { c: 8, r: 0.25, type: 'mul2' }];
+        const bumpers = [{ c: 1.8, r: rows + 0.35, color: '#FACC15', rPx: 14 }, { c: 8.2, r: rows + 0.35, color: '#22D3EE', rPx: 14 }];
+        const orbs = [{ c: 2, r: 0.35, type: 'add3' }, { c: 8, r: 0.35, type: 'mul2' }];
         lvlData = buildBricks(m, rows, {
           rng, wi, li, absWorld, sector, orbs, bumpers, portals, topOffset, colorMode: 'sym',
           toughP: baseTough + 0.05, hardP: baseHard, steelP: baseSteel * 0.5, expl: 3 + chillExpl, lasers: 2, coins: 4, gifts: 2, moving: diffKey === 'frantic'
@@ -6250,10 +6303,11 @@
           else m[r][c] = ((r + c) % 5 === 0) ? 6 : 1;
         }
         if (diffKey === 'frantic') { m[4][3] = 8; m[4][7] = 8; }
-        const bumpers = [{ c: 0.7, r: 7.8, color: wHues[0], rPx: 13.5 }, { c: 9.3, r: 7.8, color: wHues[2], rPx: 13.5 }];
+        const bumpers = [{ c: 2.8, r: 8.85, color: wHues[0], rPx: 13 }, { c: 7.2, r: 8.85, color: wHues[2], rPx: 13 }];
+        const citLeft = (absWorld % 2 === 0);
         const portals = [
-          { pairId: 0, c: 5, r: 8.6, color: '#00F5D4', outX: 0, outY: -1 },
-          { pairId: 0, c: 5, r: 1.0, color: '#00F5D4', outX: 0.85, outY: 0.35, isExit: true }
+          { pairId: 0, c: citLeft ? 1.15 : 8.85, r: 7.1, color: '#00F5D4', outX: citLeft ? 0.35 : -0.35, outY: -0.93 },
+          { pairId: 0, c: citLeft ? 7.6 : 2.4, r: 1.15, color: '#00F5D4', outX: citLeft ? -0.92 : 0.92, outY: 0.28, isExit: true }
         ];
         const orbs = [{ c: 2.5, r: 1, type: 'add3' }, { c: 7.5, r: 1, type: 'mul2' }];
         lvlData = buildBricks(m, rows, {
@@ -6314,8 +6368,8 @@
       }
       const bumpers = (wave >= 3 && wave % 2 === 1) ? [{ c: 1.5, r: rows + 0.65, color: wHues[0], rPx: 13 }, { c: 8.5, r: rows + 0.65, color: wHues[2], rPx: 13 }] : [];
       const portals = (wave >= 6 && wave % 4 === 2 && dCfg.steelMult > 0) ? [
-        { pairId: 0, c: 0.7, r: rows + 0.5, color: '#00F5D4', outX: 0.5, outY: -0.86 },
-        { pairId: 0, c: 5, r: 0.25, color: '#00F5D4', outX: 0.85, outY: 0.4, isExit: true }
+        { pairId: 0, c: 1.4, r: rows - 0.15, color: '#00F5D4', outX: 0.4, outY: -0.92 },
+        { pairId: 0, c: 7.8, r: 0.85, color: '#00F5D4', outX: -0.92, outY: 0.26, isExit: true }
       ] : [];
       return {
         wi, absWorld: wave - 1, sector, li: Math.min(14, wave), boss: false, name, rows,
@@ -6717,14 +6771,14 @@
       }
       if (cfg.portals >= 1) {
         portals.push(
-          { pairId: 0, c: 0.55, r: rows + 0.15, color: '#00F5D4', outX: 0.45, outY: -0.89 },
-          { pairId: 0, c: 3.2, r: 0.55, color: '#00F5D4', outX: 0.85, outY: 0.4, isExit: true }
+          { pairId: 0, c: 1.35, r: rows - 0.2, color: '#00F5D4', outX: 0.4, outY: -0.92 },
+          { pairId: 0, c: 3.4, r: 0.95, color: '#00F5D4', outX: 0.92, outY: 0.26, isExit: true }
         );
       }
       if (cfg.portals >= 2) {
         portals.push(
-          { pairId: 1, c: 9.45, r: rows + 0.15, color: '#FF3D8A', outX: -0.45, outY: -0.89 },
-          { pairId: 1, c: 6.8, r: 0.55, color: '#FF3D8A', outX: -0.85, outY: 0.4, isExit: true }
+          { pairId: 1, c: 8.65, r: rows - 0.2, color: '#FF3D8A', outX: -0.4, outY: -0.92 },
+          { pairId: 1, c: 6.6, r: 0.95, color: '#FF3D8A', outX: -0.92, outY: 0.26, isExit: true }
         );
       }
 
@@ -7587,15 +7641,22 @@
       }
       if (cfg.portals >= 1) {
         portals.push(
-          { pairId: 0, x: cxAt(0.4), y: cyAt(Rw - 0.2), r: 12.5, color: '#00F5D4', outX: 0.45, outY: -0.89, pulseT: 0 },
-          { pairId: 0, x: cxAt(4), y: cyAt(-0.4), r: 12.5, color: '#00F5D4', outX: 0.85, outY: 0.4, isExit: true, pulseT: 0 }
+          { pairId: 0, x: cxAt(1.05), y: cyAt(Rw - 0.35), r: 12.5, color: '#00F5D4', outX: 0.4, outY: -0.92, pulseT: 0 },
+          { pairId: 0, x: cxAt(3.6), y: cyAt(0.7), r: 12.5, color: '#00F5D4', outX: 0.92, outY: 0.26, isExit: true, pulseT: 0 }
         );
       }
       if (cfg.portals >= 2) {
         portals.push(
-          { pairId: 1, x: cxAt(7.6), y: cyAt(Rw - 0.2), r: 12.5, color: '#FF3D8A', outX: -0.45, outY: -0.89, pulseT: 0 },
-          { pairId: 1, x: cxAt(6.2), y: cyAt(0.4), r: 12.5, color: '#FF3D8A', outX: -0.85, outY: 0.4, isExit: true, pulseT: 0 }
+          { pairId: 1, x: cxAt(6.95), y: cyAt(Rw - 0.35), r: 12.5, color: '#FF3D8A', outX: -0.4, outY: -0.92, pulseT: 0 },
+          { pairId: 1, x: cxAt(5.4), y: cyAt(0.7), r: 12.5, color: '#FF3D8A', outX: -0.92, outY: 0.26, isExit: true, pulseT: 0 }
         );
+      }
+      // Place 2 accessible low-HP Gift bricks in lower rows so power-ups kickstart rallies cleanly
+      const numGiftSpots = [[Rw - 2, 2], [Rw - 2, 6], [Rw - 1, 2], [Rw - 1, 6], [Rw - 3, 4]];
+      let ngPlaced = 0;
+      for (const [gr, gc] of numGiftSpots) {
+        if (ngPlaced >= 2) break;
+        if (mask[gr] && mask[gr][gc] === 1) { mask[gr][gc] = 7; ngPlaced++; }
       }
 
       if (rng() < 0.45) {
@@ -7624,12 +7685,12 @@
             bricks.push({ c, r, x: bx, y: by, rx: bx, w: bw, h: bh, micro: true, customCol: '#64748B', code: 5, mhp: 1, hp: 1, alive: true, unbreakable: true, moveAmp: 0, moveSpd: 1, movePh: 0 });
             continue;
           }
-          const rowFactor = 1 - (r / Math.max(1, Rw - 1)) * 0.42;
-          const rawHp = lerp(cfg.minHp, cfg.maxHp, clamp((k === 2 ? 0.65 : 0.25) + rng() * 0.42, 0, 1) * rowFactor);
-          const isSpecial = (k === 4 || k === 9 || k === 10 || k === 11 || k === 12);
-          let mhp = isSpecial ? Math.max(2, Math.round(cfg.minHp * 0.6)) : Math.max(cfg.minHp, Math.round(rawHp));
+          const rowFactor = 1 - (r / Math.max(1, Rw - 1)) * 0.48;
+          const rawHp = lerp(cfg.minHp, cfg.maxHp, clamp((k === 2 ? 0.62 : 0.22) + rng() * 0.38, 0, 1) * rowFactor);
+          const isSpecial = (k === 4 || k === 7 || k === 9 || k === 10 || k === 11 || k === 12);
+          let mhp = k === 7 ? Math.max(2, Math.min(5, Math.round(cfg.minHp * 0.5))) : isSpecial ? Math.max(2, Math.round(cfg.minHp * 0.6)) : Math.max(cfg.minHp, Math.round(rawHp));
           let code = isSpecial ? k : 2;
-          let col = k === 4 ? '#FF6B35' : k === 9 ? '#FACC15' : k === 10 ? '#FF2A55' : k === 11 ? '#00F5D4' : k === 12 ? '#BEF264' : hpHeatColor(mhp, cfg.maxHp);
+          let col = k === 4 ? '#FF6B35' : k === 7 ? '#FF3D8A' : k === 9 ? '#FACC15' : k === 10 ? '#FF2A55' : k === 11 ? '#00F5D4' : k === 12 ? '#BEF264' : hpHeatColor(mhp, cfg.maxHp);
           if (cfg.cores > 0 && coresPlaced < cfg.cores && !isSpecial && r === 2 && Math.abs(c - 4) <= 1) {
             code = 8; mhp = Math.round(cfg.maxHp * 1.15); col = '#E879F9'; coresPlaced++;
           }
@@ -8634,14 +8695,16 @@
       const initBossHp = calcBossTotalHp(clonedBricks);
       const initPadW = (rTier ? rTier.paddle : d.paddle) * ((S.set.paddleSizePct ?? 100) / 100);
       const activeMission = ((mode === 'random' || mode === 'megabrick' || mode === 'numbricks') && customData && customData.mission) ? customData.mission : null;
+      const hasNumBricks = clonedBricks.some(b => b.showHp);
       const startX = (mode === 'megabrick' && lvl.entryX) ? clamp(lvl.entryX, initPadW / 2 + 10, VW - initPadW / 2 - 10) : (VW / 2);
       const initDescInt = clamp(Math.round(14 / (d.descMult || 1)), 9, 20);
       G = {
         id: ++runSeq, mode, idx: (mode === 'random' || mode === 'megabrick' || mode === 'numbricks') ? 0 : (idx || 0), randomTier: rTier ? rTier.id : null,
         requestedArch: (customData && customData.arch) ? customData.arch : ((mode === 'megabrick' ? S.set.megaArch : mode === 'numbricks' ? S.set.numArch : S.set.randomArch) || 'auto'), randomArch: lvl.archId || 'auto', randomArchName: lvl.archName || '', randomModName: lvl.modName || '',
         mission: activeMission, nextMission: null, missionBonusHit: false, missionCoinReward: 0, missionXpReward: 0, trapsRun: 0,
-        initialBreakable: lvl.breakable, outerBreached: false, entryX: lvl.entryX || (VW / 2), entryY: lvl.entryY || 420, lastPopSfxT: 0,
-        dropCd: 0, numHitMeter: 0, numHitThreshold: (mode === 'numbricks' && rTier?.hitDropEvery) ? rTier.hitDropEvery : 16,
+        initialBreakable: lvl.breakable, hasNumberBricks: hasNumBricks, outerBreached: false, entryX: lvl.entryX || (VW / 2), entryY: lvl.entryY || 420, lastPopSfxT: 0,
+        dropCd: 0, numHitMeter: 0, numHitThreshold: (mode === 'numbricks' && rTier?.hitDropEvery) ? rTier.hitDropEvery : (hasNumBricks ? Math.max(8, Math.min(13, 8 + Math.floor((lvl.absWorld || 0) * 0.45))) : 16),
+        aiMode: !!(customData && customData.aiMode), aiAutoNext: customData && customData.aiAutoNext !== undefined ? !!customData.aiAutoNext : (S.set.aiAutoNext !== false), aiTarget: null, aiLaunchT: 0.35, aiAction: 'SCANNING', aiShown: null,
         seedTag: lvl.seedTag || '', customData: customData || null, absWorld: lvl.absWorld || 0, sector: lvl.sector || 0, wi, li: lvl.li || 0, boss: !!lvl.boss, name: lvl.name,
         bricks: clonedBricks, orbs: clonedOrbs, bumpers: clonedBumpers, portals: clonedPortals, beams: [],
         stageTag: lvl.tag || '', stageTip: lvl.tip || '', stageTagCol: lvl.tagColor || WORLDS[wi].hues[0],
@@ -8696,7 +8759,7 @@
         const nextSeed = cryptoRand32();
         const defArch = isMega ? (S.set.megaArch || 'auto') : isNum ? (S.set.numArch || 'auto') : (S.set.randomArch || 'auto');
         const nextArch = G.requestedArch || defArch;
-        const nextData = G.customData ? { ...G.customData, arch: nextArch, seed: nextSeed } : { arch: nextArch, seed: nextSeed };
+        const nextData = G.customData ? { ...G.customData, arch: nextArch, seed: nextSeed, aiMode: !!G.aiMode, aiAutoNext: !!G.aiAutoNext } : { arch: nextArch, seed: nextSeed, aiMode: !!G.aiMode, aiAutoNext: !!G.aiAutoNext };
         if (nextData.mission) {
           nextData.mission = { ...nextData.mission, seed: nextSeed };
           if (isMega) {
@@ -8716,7 +8779,8 @@
         startGame(G.mode, G.randomTier, nextData);
         return;
       }
-      startGame(G.mode, G.idx, G.customData);
+      const keepData = G.aiMode ? { ...(G.customData && typeof G.customData === 'object' ? G.customData : {}), aiMode: true, aiAutoNext: !!G.aiAutoNext } : G.customData;
+      startGame(G.mode, G.idx, keepData);
     }
 
     /* ---------- EFFECTS, BOOSTERS, NOVA BLAST & POWERS ---------- */
@@ -9011,14 +9075,14 @@
       }
       if (G.fx.acid && src === 'ball' && b.code !== 5) b.acidT = 5.5;
       b.hp -= finalDmg;
-      // Number Bricks Mode: guarantee steady tactical power-up drops as you chip away at high-HP numbered blocks!
-      if (G.mode === 'numbricks' && b.showHp && b.hp > 0 && (src === 'ball' || src === 'laser' || src === 'rocket')) {
+      // Universal Numbered-Brick Hit Meter: guarantees steady, fair tactical power-ups in Campaign & Number Bricks modes!
+      if (b.showHp && b.hp > 0 && (src === 'ball' || src === 'laser' || src === 'rocket')) {
         G.numHitMeter = (G.numHitMeter || 0) + Math.min(3, finalDmg);
-        const thresh = G.numHitThreshold || 16;
-        if (G.numHitMeter >= thresh && G.drops.length < 5 && (G.dropCd || 0) <= 0) {
+        const thresh = G.numHitThreshold || 10;
+        if (G.numHitMeter >= thresh && G.drops.length < 6 && (G.dropCd || 0) <= 0) {
           G.numHitMeter -= thresh;
           spawnDrop(b, true);
-          G.dropCd = 0.55;
+          G.dropCd = 0.42;
         }
       }
       if (src === 'ball' && G.fx.bolt) {
@@ -9114,7 +9178,7 @@
         : (G.mode === 'megabrick') ? (MEGA_TIERS[G.randomTier]?.dropMult || 1)
         : (G.mode === 'numbricks') ? (NUM_TIERS[G.randomTier]?.dropMult || 1.15)
         : ((DIFFS[S.set.diff] || DIFFS.classic).dropMult || 1);
-      let baseDrop = b.showHp ? 0.30 : isPureMicro ? 0.052 : (G.mode === 'endless' ? 0.105 : 0.165);
+      let baseDrop = b.showHp ? 0.38 : isPureMicro ? 0.052 : (G.mode === 'endless' ? 0.105 : 0.165);
       const activeFxCount = Object.keys(G.fx).length;
       if (G.mode === 'endless') {
         if (G.balls.length >= 3) baseDrop *= 0.45;
@@ -9128,7 +9192,7 @@
       const dropLimit = G.mode === 'endless' ? 3 : 5;
       if (guaranteedDrop || (b.code !== 5 && G.drops.length < dropLimit && (G.dropCd || 0) <= 0 && R() < dropChance)) {
         spawnDrop(b, guaranteedDrop);
-        if (!guaranteedDrop) G.dropCd = G.mode === 'endless' ? 1.15 : b.showHp ? 0.32 : isPureMicro ? 0.5 : 0.42;
+        if (!guaranteedDrop) G.dropCd = G.mode === 'endless' ? 1.15 : b.showHp ? 0.25 : isPureMicro ? 0.5 : 0.42;
       }
       if (G.breakable <= 0 && (G.state === 'play' || G.state === 'ready')) {
         if (G.mode === 'campaign' || G.mode === 'daily' || G.mode === 'custom' || G.mode === 'random' || G.mode === 'megabrick' || G.mode === 'numbricks') doWin();
@@ -9178,7 +9242,7 @@
     }
     function spawnDrop(b, forceGood) {
       let table;
-      if (G.mode === 'numbricks') {
+      if (G.mode === 'numbricks' || (b && b.showHp) || G.hasNumberBricks) {
         // Number Bricks: emphasize high-DPS, multiball & chain powers so high-HP counters feel dynamic and rewarding!
         table = [
           ['multi', 14], ['swarm', 11], ['laser', 12], ['rocket', 12], ['giant', 11],
@@ -9427,6 +9491,270 @@
       buildSprites(G.wi); resize(); ensureBallsBelowGrid();
     }
 
+    /* ---------- PREDICTIVE TACTICAL AI SPECTATE ENGINE ---------- */
+    const AI_POWER_VAL = {
+      life: 130, swarm: 120, multi: 115, fire: 110, nova_full: 108, laser: 102, rocket: 102,
+      bombball: 98, bolt: 96, giant: 92, split: 90, acid: 88, wide: 84, shield: 82, double: 78,
+      vortex: 74, freeze: 70, slow: 66, magnet: 56, coin: 46
+    };
+    function predictBallLanding(ball, targetY) {
+      let x = ball.x, y = ball.y, vx = ball.vx, vy = ball.vy, r = ball.r || BALL_R;
+      const spd = Math.hypot(vx, vy);
+      if (spd < 1) return { x, t: 9.0, rising: false };
+      let elapsed = 0;
+      for (let bounce = 0; bounce < 6 && elapsed < 3.6; bounce++) {
+        let tHit = 1e9, hitKind = '';
+        if (vy > 1e-4 && y <= targetY) {
+          const ty = (targetY - y) / vy;
+          if (ty >= 0 && ty < tHit) { tHit = ty; hitKind = 'pad'; }
+        }
+        if (vx < -1e-4) {
+          const tl = (r - x) / vx;
+          if (tl > 1e-5 && tl < tHit) { tHit = tl; hitKind = 'left'; }
+        } else if (vx > 1e-4) {
+          const tr = (VW - r - x) / vx;
+          if (tr > 1e-5 && tr < tHit) { tHit = tr; hitKind = 'right'; }
+        }
+        if (vy < -1e-4) {
+          const tt = (topWall + r - y) / vy;
+          if (tt > 1e-5 && tt < tHit) { tHit = tt; hitKind = 'top'; }
+        }
+        if (tHit > 1e8) break;
+        x += vx * tHit; y += vy * tHit; elapsed += tHit;
+        if (hitKind === 'pad') return { x: clamp(x, r + 2, VW - r - 2), t: elapsed, rising: false };
+        if (hitKind === 'left') { x = r; vx = Math.abs(vx); }
+        else if (hitKind === 'right') { x = VW - r; vx = -Math.abs(vx); }
+        else if (hitKind === 'top') { y = topWall + r; vy = Math.abs(vy); }
+      }
+      return { x: clamp(x, r + 2, VW - r - 2), t: Math.max(elapsed, 2.8), rising: vy < 0 };
+    }
+    function hasSteelBetween(x1, y1, x2, y2) {
+      if (!G || !G.bricks) return false;
+      const dx = x2 - x1, dy = y2 - y1;
+      for (const b of G.bricks) {
+        if (!b.alive || b.code !== 5) continue;
+        const minX = b.rx - 4, maxX = b.rx + (b.w || BW) + 4, minY = b.y - 4, maxY = b.y + (b.h || BH) + 4;
+        let t0 = 0, t1 = 1;
+        const clip = (p, q) => {
+          if (Math.abs(p) < 1e-6) return q >= 0;
+          const r = q / p;
+          if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+          else { if (r < t0) return false; if (r < t1) t1 = r; }
+          return true;
+        };
+        if (clip(-dx, x1 - minX) && clip(dx, maxX - x1) && clip(-dy, y1 - minY) && clip(dy, maxY - y1) && t0 <= t1 && t1 > 0.04 && t0 < 0.96) {
+          return true;
+        }
+      }
+      return false;
+    }
+    function findBestAiTarget(fromX, fromY) {
+      let best = { x: VW / 2, y: TOP + 60, ang: 0, score: -1e9, label: 'RALLY' };
+      const evalShot = (tx, ty, baseScore, label) => {
+        const dy = fromY - ty;
+        if (dy < 26) return;
+        const directBlocked = hasSteelBetween(fromX, fromY, tx, ty);
+        if (!directBlocked) {
+          const ang = Math.atan2(tx - fromX, dy);
+          if (Math.abs(ang) <= 1.15) {
+            const sc = baseScore - Math.abs(ang) * 20;
+            if (sc > best.score) best = { x: tx, y: ty, ang, score: sc, label };
+          }
+        }
+        // Test left & right wall bank shots to bypass steel shields or curve into upper pockets
+        for (const bx of [-tx + 12, 2 * VW - tx - 12]) {
+          const ang = Math.atan2(bx - fromX, dy);
+          if (Math.abs(ang) > 1.12) continue;
+          const wallX = bx < 0 ? 6 : VW - 6;
+          const frac = (wallX - fromX) / ((bx - fromX) || 1);
+          if (frac <= 0.05 || frac >= 0.95) continue;
+          const wallY = fromY - dy * frac;
+          if (!hasSteelBetween(fromX, fromY, wallX, wallY) && !hasSteelBetween(wallX, wallY, tx, ty)) {
+            const sc = baseScore - 16 - Math.abs(ang) * 16;
+            if (sc > best.score) best = { x: tx, y: ty, ang, score: sc, label: 'BANK ' + label };
+          }
+        }
+      };
+      if (G.drone) evalShot(G.drone.x, G.drone.y, 260, 'UFO');
+      if (G.orbs) {
+        for (const ob of G.orbs) if (ob.alive) evalShot(ob.x, ob.y, ob.type === 'mul3' ? 235 : 215, 'ORB');
+      }
+      if (G.portals) {
+        for (const pt of G.portals) {
+          if (pt.isExit) continue;
+          const hasHighBricks = G.bricks.some(b => b.alive && b.code !== 5 && b.y < pt.y - 40);
+          if (hasHighBricks) evalShot(pt.x, pt.y, 165, 'PORTAL');
+        }
+      }
+      const cleanupMode = G.breakable <= 6;
+      const stride = G.bricks.length > 140 ? 2 : 1;
+      for (let i = 0; i < G.bricks.length; i += stride) {
+        const b = G.bricks[i];
+        if (!b.alive || b.code === 5) continue;
+        const bx = b.rx + (b.w || BW) / 2, by = b.y + (b.h || BH) / 2;
+        let sc = 75;
+        if (b.code === 12) sc = 195;
+        else if (b.code === 11) sc = 185;
+        else if (b.code === 9 || b.code === 10) sc = 190;
+        else if (b.code === 4) sc = 175;
+        else if (b.code === 7) sc = 170;
+        else if (b.code === 8) sc = 165;
+        else if (b.code === 6) sc = 125;
+        if (cleanupMode) sc += 80;
+        sc += Math.max(0, (320 - by) * 0.08) - Math.min(25, (b.hp - 1) * 1.4);
+        const lbl = b.code === 8 ? 'CORE' : (b.code === 4 ? 'BOMB' : (b.code === 7 ? 'GIFT' : (b.code === 11 || b.code === 12 ? 'LASER' : (cleanupMode ? 'SNIPE' : 'TARGET'))));
+        evalShot(bx, by, sc, lbl);
+      }
+      return best;
+    }
+    function updateAI(dt) {
+      if (!G || !G.balls.length) return;
+      const p = G.paddle, pw = p.w, pb = paddleBounds();
+      const minX = pw / 2 + 4, maxX = VW - pw / 2 - 4;
+      const maxAng = S.set.edgeAngleMode === 'extreme' ? 1.26 : S.set.edgeAngleMode === 'sharp' ? 1.15 : 1.04;
+      const playing = G.state === 'play';
+
+      // 1. Tactical Nova Blast deployment
+      if (playing && G.novaCharge >= 100) {
+        const criticalDanger = G.hazards.length >= 2 || G.balls.some(b => !b.sticky && b.vy > 0 && b.y > p.y - 36 && Math.abs(b.x - p.x) > pw * 0.72);
+        if (G.breakable >= 6 || criticalDanger) triggerNovaBlast();
+      }
+
+      // 2. Smart Pre-Launch Aiming & Firing for sticky balls
+      const stickyBall = G.balls.find(b => b.sticky);
+      if (stickyBall) {
+        const launchY = pb.baseY;
+        const tgt = findBestAiTarget(p.x, launchY - stickyBall.r);
+        let desiredLaunchX = clamp(tgt.x, minX + 18, maxX - 18);
+        if (G.mode === 'megabrick' && G.entryX) desiredLaunchX = clamp(G.entryX, minX + 10, maxX - 10);
+        const bestFromSpot = findBestAiTarget(desiredLaunchX, launchY - stickyBall.r);
+        const moveSpd = 540;
+        const stepX = clamp(desiredLaunchX - p.x, -moveSpd * dt, moveSpd * dt);
+        p.tx = clamp(p.x + stepX, minX, maxX);
+        p.ty = launchY;
+        const wantAng = clamp(bestFromSpot.ang, -1.12, 1.12);
+        G.aimAngle = lerp(G.aimAngle || 0, wantAng, 1 - Math.exp(-14 * dt));
+        G.aiTarget = { x: bestFromSpot.x, y: bestFromSpot.y, landX: desiredLaunchX, label: 'AIM ' + bestFromSpot.label };
+        G.aiAction = 'AIM ' + bestFromSpot.label;
+        G.aiLaunchT = (G.aiLaunchT ?? 0.3) - dt;
+        if (Math.abs(p.x - desiredLaunchX) < 12 && Math.abs((G.aimAngle || 0) - wantAng) < 0.08 && G.aiLaunchT <= 0) {
+          launchBalls();
+          G.aiLaunchT = 0.28;
+        }
+        return;
+      }
+
+      // 3. Evaluate all active balls & pick the most urgent landing prediction
+      let bestBall = null, bestPred = null, bestUrgency = 1e9;
+      for (const b of G.balls) {
+        if (b.sticky) continue;
+        const pred = predictBallLanding(b, p.y - b.r);
+        const urg = (b.vy > 0 ? pred.t : pred.t + 2.2) + (b.y < p.y - 10 ? 0 : 5);
+        if (urg < bestUrgency) { bestUrgency = urg; bestBall = b; bestPred = pred; }
+      }
+      if (!bestBall || !bestPred) return;
+
+      const tgt = findBestAiTarget(bestPred.x, p.y - bestBall.r);
+      const curSpd = ballSpeed();
+      const safeEdgeFrac = curSpd > 460 ? 0.28 : 0.37;
+      const desiredAng = clamp(tgt.ang, -maxAng * 0.85, maxAng * 0.85);
+      const aimOff = clamp((desiredAng / maxAng) * (pw * 0.45), -pw * safeEdgeFrac, pw * safeEdgeFrac);
+      let desiredX = clamp(bestPred.x - aimOff, minX, maxX);
+      let desiredY = pb.baseY;
+      let actionLabel = tgt.label;
+
+      // Vertical tactical adjustment
+      if (S.set.verticalPaddle !== false) {
+        if (curSpd > 435 && bestPred.t < 0.7) desiredY = Math.min(pb.maxY, pb.baseY + 20);
+        else if (G.breakable <= 5 && curSpd < 420 && bestPred.t > 0.35) desiredY = Math.max(pb.minY, pb.baseY - 34);
+      }
+
+      // 4. Opportunistic Positive Power-Up Interception (strictly when return-to-ball is guaranteed safe!)
+      let chasingDrop = false;
+      const dropSpd = (152 + (G.mode === 'endless' ? G.wave * 4 : 0)) * clamp((S.set.dropSpeedPct ?? 100) / 100, 0.6, 1.5);
+      const aiCruise = 760;
+      let bestDrop = null, bestDropScore = 0;
+      for (const d of G.drops) {
+        const pInfo = POWERS[d.type];
+        if (!pInfo || pInfo.bad) continue;
+        if (d.y < TOP + 30 || d.y > p.y + PH) continue;
+        const tDrop = Math.max(0.04, (p.y - d.y) / Math.max(60, dropSpd));
+        const tToDrop = Math.abs(d.x - p.x) / aiCruise;
+        const tBackToBall = Math.abs(desiredX - d.x) / aiCruise;
+        const multiAbundance = G.balls.length >= 3;
+        const safeWindow = (tToDrop <= tDrop + 0.08) && (multiAbundance || (Math.max(tToDrop, tDrop) + tBackToBall + 0.14 < bestPred.t));
+        if (safeWindow) {
+          const sc = (AI_POWER_VAL[d.type] || 60) - tDrop * 12;
+          if (sc > bestDropScore) { bestDropScore = sc; bestDrop = d; }
+        }
+      }
+      if (bestDrop) {
+        desiredX = clamp(bestDrop.x, minX, maxX);
+        actionLabel = 'POWER ' + (POWERS[bestDrop.type]?.name || 'DROP').split(' ')[0].toUpperCase();
+        chasingDrop = true;
+      }
+
+      // 5. Offensive Twin Laser / Homing Rocket sweeping when ball is high
+      if (!chasingDrop && (G.fx.laser || G.fx.rocket) && bestPred.t > 0.65) {
+        let laserTarget = null, bestDist = 1e9;
+        for (const br of G.bricks) {
+          if (!br.alive || br.code === 5) continue;
+          const cx = br.rx + (br.w || BW) / 2;
+          const d = Math.abs(cx - p.x) + (br.code === 8 || br.code === 4 ? -40 : 0);
+          if (d < bestDist) { bestDist = d; laserTarget = cx; }
+        }
+        if (laserTarget !== null) {
+          const emitOff = G.fx.laser ? pw * 0.36 : 0;
+          const cand1 = clamp(laserTarget - emitOff, minX, maxX), cand2 = clamp(laserTarget + emitOff, minX, maxX);
+          desiredX = Math.abs(cand1 - p.x) < Math.abs(cand2 - p.x) ? cand1 : cand2;
+          actionLabel = 'LASER SWEEP';
+        }
+      }
+
+      // 6. Active Trap Capsule & Boss Plasma Hazard Dodging
+      const dangers = [];
+      for (const h of G.hazards) {
+        if (h.vy > 10 && h.y < p.y + PH && h.y > p.y - 240) {
+          const th = Math.max(0.02, (p.y - h.y) / h.vy);
+          if (th < 0.72) dangers.push({ x: clamp(h.x + h.vx * th, 8, VW - 8), t: th, pad: h.r + 16 });
+        }
+      }
+      for (const d of G.drops) {
+        if (POWERS[d.type]?.bad && d.y < p.y + PH && d.y > p.y - 200) {
+          const td = Math.max(0.02, (p.y - d.y) / Math.max(60, dropSpd));
+          if (td < 0.68) dangers.push({ x: d.x, t: td, pad: 22 });
+        }
+      }
+      for (const dg of dangers) {
+        const clearance = pw / 2 + dg.pad;
+        if (Math.abs(desiredX - dg.x) < clearance) {
+          const leftSafe = clamp(dg.x - clearance - 6, minX, maxX);
+          const rightSafe = clamp(dg.x + clearance + 6, minX, maxX);
+          const canLeft = Math.abs(leftSafe - dg.x) >= clearance - 4;
+          const canRight = Math.abs(rightSafe - dg.x) >= clearance - 4;
+          const ballCritical = bestPred.t < 0.24 && G.balls.length === 1 && G.shield === 0;
+          if (!ballCritical) {
+            if (canLeft && canRight) desiredX = Math.abs(leftSafe - bestPred.x) < Math.abs(rightSafe - bestPred.x) ? leftSafe : rightSafe;
+            else if (canLeft) desiredX = leftSafe;
+            else if (canRight) desiredX = rightSafe;
+            actionLabel = 'DODGING HAZARD';
+          } else {
+            // Catch ball on safe outer wing while sidestepping the trap/plasma!
+            const wingShift = clamp(bestPred.x + (bestPred.x > dg.x ? pw * 0.34 : -pw * 0.34), minX, maxX);
+            if (Math.abs(wingShift - dg.x) > Math.abs(desiredX - dg.x)) { desiredX = wingShift; actionLabel = 'SPLIT DODGE'; }
+          }
+        }
+      }
+
+      // 7. Fluid, Pro-Speed Actuator
+      const urgent = bestPred.t < 0.26;
+      const maxStep = (urgent ? 1120 : 800) * dt;
+      p.tx = clamp(p.x + clamp(desiredX - p.x, -maxStep, maxStep), minX, maxX);
+      p.ty = clamp(p.y + clamp(desiredY - p.y, -380 * dt, 380 * dt), pb.minY, pb.maxY);
+      G.aiTarget = { x: chasingDrop && bestDrop ? bestDrop.x : tgt.x, y: chasingDrop && bestDrop ? bestDrop.y : tgt.y, landX: bestPred.x, label: actionLabel };
+      G.aiAction = actionLabel;
+    }
+
     /* ---------- MAIN UPDATE ---------- */
     function update(dt) {
       if (!G || G.state === 'paused') return;
@@ -9489,23 +9817,27 @@
         }
         const p = G.paddle;
         const pb = paddleBounds();
-        const inv = ((S.set.invertControls ? 1 : 0) ^ (G.fx.reverse ? 1 : 0)) ? -1 : 1;
-        const kSpd = 560 * ((S.set.keySpeedPct ?? 100) / 100) * inv;
-        if (keys.l) p.tx -= kSpd * dt;
-        if (keys.r) p.tx += kSpd * dt;
-        if (S.set.verticalPaddle !== false) {
-          const vSpd = 420 * ((S.set.keySpeedPct ?? 100) / 100);
-          if (keys.u) p.ty = (p.ty ?? pb.baseY) - vSpd * dt;
-          if (keys.d) p.ty = (p.ty ?? pb.baseY) + vSpd * dt;
-          p.ty = clamp(p.ty ?? pb.baseY, pb.minY, pb.maxY);
+        if (G.aiMode) {
+          updateAI(dt);
         } else {
-          p.ty = pb.baseY;
-        }
-        if (S.set.preLaunchAim !== false && G.balls.some(b => b.sticky)) {
-          if (keys.aimL) G.aimAngle = clamp((G.aimAngle || 0) - 1.85 * dt, -1.18, 1.18);
-          if (keys.aimR) G.aimAngle = clamp((G.aimAngle || 0) + 1.85 * dt, -1.18, 1.18);
-          if (keys.l && !keys.aimL && !keys.aimR) G.aimAngle = clamp((G.aimAngle || 0) - 0.55 * inv * dt, -1.18, 1.18);
-          if (keys.r && !keys.aimL && !keys.aimR) G.aimAngle = clamp((G.aimAngle || 0) + 0.55 * inv * dt, -1.18, 1.18);
+          const inv = ((S.set.invertControls ? 1 : 0) ^ (G.fx.reverse ? 1 : 0)) ? -1 : 1;
+          const kSpd = 560 * ((S.set.keySpeedPct ?? 100) / 100) * inv;
+          if (keys.l) p.tx -= kSpd * dt;
+          if (keys.r) p.tx += kSpd * dt;
+          if (S.set.verticalPaddle !== false) {
+            const vSpd = 420 * ((S.set.keySpeedPct ?? 100) / 100);
+            if (keys.u) p.ty = (p.ty ?? pb.baseY) - vSpd * dt;
+            if (keys.d) p.ty = (p.ty ?? pb.baseY) + vSpd * dt;
+            p.ty = clamp(p.ty ?? pb.baseY, pb.minY, pb.maxY);
+          } else {
+            p.ty = pb.baseY;
+          }
+          if (S.set.preLaunchAim !== false && G.balls.some(b => b.sticky)) {
+            if (keys.aimL) G.aimAngle = clamp((G.aimAngle || 0) - 1.85 * dt, -1.18, 1.18);
+            if (keys.aimR) G.aimAngle = clamp((G.aimAngle || 0) + 1.85 * dt, -1.18, 1.18);
+            if (keys.l && !keys.aimL && !keys.aimR) G.aimAngle = clamp((G.aimAngle || 0) - 0.55 * inv * dt, -1.18, 1.18);
+            if (keys.r && !keys.aimL && !keys.aimR) G.aimAngle = clamp((G.aimAngle || 0) + 0.55 * inv * dt, -1.18, 1.18);
+          }
         }
         const tw = paddleTargetW();
         if (Math.abs(p.w - tw) > .5) { p.w = tw; p.x = clamp(p.x, p.w / 2 + 4, VW - p.w / 2 - 4); buildPaddleSprite() }
@@ -9782,18 +10114,19 @@
           }
           if (G.portals && G.portals.length && !(b.portalCd > 0)) {
             for (const pt of G.portals) {
-              const dx = b.x - pt.x, dy = b.y - pt.y, hitR = b.r + pt.r * 0.86;
+              if (pt.isExit) continue;
+              const dx = b.x - pt.x, dy = b.y - pt.y, hitR = b.r + pt.r * 0.9;
               if (dx * dx + dy * dy <= hitR * hitR) {
-                const dest = G.portals.find(o => o.pairId === pt.pairId && o !== pt);
+                const dest = G.portals.find(o => o.pairId === pt.pairId && o.isExit && o !== pt) || G.portals.find(o => o.pairId === pt.pairId && o !== pt);
                 if (dest) {
                   pt.pulseT = 1; dest.pulseT = 1;
-                  b.portalCd = 0.44;
-                  b.noBrickHits = (b.noBrickHits || 0) + 1;
+                  b.portalCd = 0.55;
+                  b.noBrickHits = 0;
                   if (dest.outX !== undefined && dest.outY !== undefined) {
                     const om = Math.hypot(dest.outX, dest.outY) || 1;
                     const curM = Math.hypot(b.vx, b.vy) || spd;
-                    const nvx = (dest.outX / om) * 0.65 + (b.vx / curM) * 0.35;
-                    const nvy = (dest.outY / om) * 0.65 + (b.vy / curM) * 0.35;
+                    const nvx = (dest.outX / om) * 0.82 + (b.vx / curM) * 0.18;
+                    const nvy = (dest.outY / om) * 0.82 + (b.vy / curM) * 0.18;
                     const nm = Math.hypot(nvx, nvy) || 1;
                     b.vx = (nvx / nm) * spd; b.vy = (nvy / nm) * spd;
                   }
@@ -9802,7 +10135,7 @@
                   b.x = clamp(dest.x + (b.vx / em) * (dest.r + b.r + 3), b.r + 2, VW - b.r - 2);
                   b.y = Math.max(topWall + b.r + 2, dest.y + (b.vy / em) * (dest.r + b.r + 3));
                   b.trail.length = 0;
-                  chargeNova(3);
+                  chargeNova(4);
                   if (ballCnt <= 14) {
                     pushPart({ type: 'ring', x: pt.x, y: pt.y, t: 0, life: 0.3, size: 6, grow: 105, color: pt.color });
                     pushPart({ type: 'ring', x: dest.x, y: dest.y, t: 0, life: 0.34, size: 8, grow: 125, color: dest.color });
@@ -10047,17 +10380,47 @@
         }
       }
       if (G.portals && G.portals.length) {
+        // Subtle quantum link curves so players immediately read Entry -> Exit wormhole paths
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.lineDashOffset = -G.t * 28;
+        ctx.lineWidth = 1.4;
+        for (const pt of G.portals) {
+          if (pt.isExit) continue;
+          const dest = G.portals.find(o => o.pairId === pt.pairId && o.isExit);
+          if (!dest) continue;
+          ctx.strokeStyle = rgba(pt.color, 0.28);
+          ctx.beginPath();
+          const mx = (pt.x + dest.x) / 2 + (pt.x < VW / 2 ? -24 : 24), my = (pt.y + dest.y) / 2;
+          ctx.moveTo(pt.x, pt.y); ctx.quadraticCurveTo(mx, my, dest.x, dest.y); ctx.stroke();
+        }
+        ctx.restore();
         for (const pt of G.portals) {
           const sc = 1 + (pt.pulseT || 0) * 0.32 + 0.06 * Math.sin(G.t * 5 + pt.pairId);
           ctx.save(); ctx.translate(pt.x, pt.y); ctx.scale(sc, sc);
-          ctx.beginPath(); ctx.arc(0, 0, pt.r + 3.5, 0, 7); ctx.fillStyle = rgba(pt.color, 0.24); ctx.fill();
-          ctx.beginPath(); ctx.arc(0, 0, pt.r, 0, 7); ctx.fillStyle = '#070312'; ctx.fill();
-          ctx.strokeStyle = pt.color; ctx.lineWidth = 2.4; ctx.stroke();
-          ctx.save(); ctx.rotate(G.t * 4.2 * (pt.isExit ? -1 : 1));
-          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.6;
-          for (let a = 0; a < 3; a++) { const ang = a * Math.PI * 2 / 3; ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.62, ang, ang + 1.15); ctx.stroke(); }
-          ctx.restore();
-          ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, pt.r + 4, 0, 7); ctx.fillStyle = rgba(pt.color, pt.isExit ? 0.16 : 0.28); ctx.fill();
+          if (pt.isExit) {
+            // Outward Emitter Portal: bright glowing core + launch vector chevron
+            ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.88, 0, 7); ctx.fillStyle = rgba(pt.color, 0.25); ctx.fill();
+            ctx.strokeStyle = pt.color; ctx.lineWidth = 2.2; ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.45, 0, 7); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            if (pt.outX !== undefined && pt.outY !== undefined) {
+              const ang = Math.atan2(pt.outY, pt.outX);
+              ctx.save(); ctx.rotate(ang);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath(); ctx.moveTo(pt.r + 5, 0); ctx.lineTo(pt.r - 1, -4); ctx.lineTo(pt.r - 1, 4); ctx.closePath(); ctx.fill();
+              ctx.restore();
+            }
+          } else {
+            // Inward Singularity Portal: dark event horizon + swirling suction arms
+            ctx.beginPath(); ctx.arc(0, 0, pt.r, 0, 7); ctx.fillStyle = '#070312'; ctx.fill();
+            ctx.strokeStyle = pt.color; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.save(); ctx.rotate(G.t * 4.8);
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.6;
+            for (let a = 0; a < 3; a++) { const ang = a * Math.PI * 2 / 3; ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.62, ang, ang + 1.15); ctx.stroke(); }
+            ctx.restore();
+            ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, 7); ctx.fill();
+          }
           ctx.restore();
         }
       }
@@ -10272,6 +10635,31 @@
           ctx.strokeText(t.str, t.x, y); ctx.fillStyle = t.color; ctx.fillText(t.str, t.x, y);
         }
       }
+      if (G.aiMode && S.set.aiShowOverlay !== false && G.aiTarget && (G.state === 'play' || G.state === 'ready')) {
+        const at = G.aiTarget, py = G.paddle.y;
+        ctx.save();
+        // Predicted landing diamond on paddle line
+        ctx.strokeStyle = '#00F5D4'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.moveTo(at.landX, py - 9); ctx.lineTo(at.landX + 6, py - 3); ctx.lineTo(at.landX, py + 3); ctx.lineTo(at.landX - 6, py - 3); ctx.closePath();
+        ctx.stroke();
+        // Subtle tactical target reticle
+        ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(0, 245, 212, 0.34)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(at.landX, py - 6); ctx.lineTo(at.x, at.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#A3E635'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.arc(at.x, at.y, 10 + Math.sin(G.t * 8) * 1.8, 0, 7); ctx.stroke();
+        // Compact top-left AI telemetry pill
+        const pillTxt = '🤖 AI PILOT · ' + (G.aiAction || 'ACTIVE');
+        ctx.font = '800 9.5px sans-serif';
+        const tw = ctx.measureText(pillTxt).width + 16;
+        rr(ctx, 10, topWall + 6, tw, 18, 9);
+        ctx.fillStyle = 'rgba(11, 7, 22, 0.82)'; ctx.fill();
+        ctx.strokeStyle = '#00F5D4'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.fillStyle = '#A3E635'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(pillTxt, 18, topWall + 15.5);
+        ctx.restore();
+      }
       ctx.globalAlpha = 1;
       ctx.restore();
       if (G.flash > 0 && S.set.hitFlash !== false) { ctx.globalAlpha = G.flash; ctx.fillStyle = '#FFF3E0'; ctx.fillRect(-viewX, 0, VW + viewX * 2, VH); ctx.globalAlpha = 1 }
@@ -10349,6 +10737,13 @@
           } else bb.classList.remove('show');
         }
       }
+      const ab = $('#aiBtn');
+      if (ab && (G.aiShown !== G.aiMode || force)) {
+        G.aiShown = G.aiMode;
+        ab.classList.toggle('active', !!G.aiMode);
+        ab.textContent = G.aiMode ? '🤖 AI ON' : '🤖 AI';
+        ab.title = G.aiMode ? 'AI Spectate ACTIVE — Tap or press V to take manual control' : 'Enable AI Spectate Auto-Play (V)';
+      }
       const np = S.set.showNovaBtn === false ? -1 : Math.floor(G.novaCharge || 0);
       if (np !== G.novaShown || force) {
         G.novaShown = np;
@@ -10420,6 +10815,7 @@
         '</div>' +
         '<div class="pause-note">' + icon(d.icon) + ' Difficulty: <b>&nbsp;' + d.label + '</b> &nbsp;·&nbsp; Speed: <b>' + (S.set.ballSpeedPct ?? 100) + '%</b></div>' +
         '<div class="sheet-btns"><button class="btn btn-primary" data-action="resume">' + icon('play') + ' Resume Game</button>' +
+        '<button class="btn ' + (G.aiMode ? 'btn-cyan' : 'btn-ghost') + '" data-action="toggle-ai">' + icon('eye') + (G.aiMode ? ' AI Spectate: ON (Take Manual Control)' : ' Watch Pro AI Play For Me (Spectate)') + '</button>' +
         '<div class="btn-row"><button class="btn btn-ghost" data-action="restart">' + icon(isRandOrMega ? 'shuffle' : 'restart') + (isRandOrMega ? ' New Board' : ' Restart') + '</button>' +
         (isRandOrMega ? '<button class="btn btn-ghost" data-action="' + openPickerAct + '">' + icon('sliders') + ' Setup & Missions</button>' : G.mode === 'custom' ? '<button class="btn btn-ghost" data-action="back-editor">' + icon('wand') + ' Edit Stage</button>' : '<button class="btn btn-ghost" data-action="map">' + icon('grid') + ' Levels</button>') + '</div>' +
         '<div class="btn-row"><button class="btn btn-ghost" data-action="cycle-theme">' + icon('palette') + ' Theme: ' + currentTheme().name.split(' ')[0] + '</button>' +
@@ -10446,6 +10842,7 @@
         (G.flaw ? '<div><span>' + icon('sparkles') + ' Flawless 3★</span><b>+' + G.flaw + '</b></div>' : '') +
         (G.bossB ? '<div><span>' + icon('crown') + ' Boss Bounty</span><b>+' + G.bossB + '</b></div>' : '') +
         '<div class="total"><span>Total Coins</span><b id="winCoins">0</b></div></div>' +
+        (G.aiMode && G.aiAutoNext && G.mode !== 'daily' && G.mode !== 'custom' ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,245,212,.12);border:1px solid rgba(0,245,212,.45);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:12px;font-weight:800;color:var(--cyan)"><span id="aiAutoTxt">🤖 AI Auto-Advancing in 3s...</span><button class="btn btn-ghost btn-sm" style="min-height:28px;padding:3px 10px" data-action="stop-ai">Stop AI</button></div>' : '') +
         '<div class="sheet-btns"><button class="btn btn-primary" data-action="' + (G.mode === 'daily' ? 'home' : 'next') + '">' + icon(G.mode === 'daily' ? 'home' : G.mode === 'custom' ? 'wand' : isRandOrMega ? 'shuffle' : 'play') + ' ' + nextBtnLbl + '</button>' +
         '<div class="btn-row">' + (isRandOrMega ? '<button class="btn btn-ghost" data-action="' + openPickerAct + '">' + icon('sliders') + ' Setup & Missions</button>' : '<button class="btn btn-ghost" data-action="replay">' + icon('restart') + ' Replay</button>') +
         (G.mode === 'custom' ? '<button class="btn btn-ghost" data-action="back-editor">' + icon('wand') + ' Edit Stage</button>' : '<button class="btn btn-ghost" data-action="map">' + icon('grid') + ' Levels</button>') +
@@ -10455,6 +10852,16 @@
         shown = Math.min(total, shown + Math.max(1, Math.round(total / 30)));
         if (el) el.textContent = fmt(shown); if (shown >= total) clearInterval(UI.sheetTimer)
       }, 28);
+      if (G.aiMode && G.aiAutoNext && G.mode !== 'daily' && G.mode !== 'custom') {
+        let left = 3;
+        UI.aiAutoTimer = setInterval(() => {
+          left--;
+          const tEl = $('#aiAutoTxt');
+          if (!G || !G.aiMode) { clearInterval(UI.aiAutoTimer); return }
+          if (left <= 0) { clearInterval(UI.aiAutoTimer); actions.next(); }
+          else if (tEl) tEl.textContent = '🤖 AI Auto-Advancing in ' + left + 's...';
+        }, 1000);
+      }
       updateBadges();
     }
     function openLoseSheet() {
@@ -10565,6 +10972,7 @@
         '<button class="btn btn-cyan btn-sm" data-action="lucky-wheel">🎡 ' + (freeSpin ? 'Free Spin' : 'Wheel') + '</button></div></div>' +
 
         '<div class="mode-grid">' +
+        '<button class="mode spectate" data-action="open-spectate"><span class="m-ic">' + icon('eye') + '</span><b>AI Spectate</b><span>Pro Neural AI Plays For You</span></button>' +
         '<button class="mode megabrick" data-action="open-megabrick"><span class="m-ic">' + icon('grid') + '</span><b>Brick Break Maze</b><span>' + (MEGA_TIERS[S.set.megaDiff || 'easy']?.label || 'Easy') + ' · ∞ Tunnel Missions</span></button>' +
         '<button class="mode numbricks" data-action="open-numbricks"><span class="m-ic">' + icon('target') + '</span><b>Number Bricks</b><span>' + (NUM_TIERS[S.set.numDiff || 'medium']?.label || 'Medium') + ' · Hit Counters · Best: ' + fmt(S.stats.numBricksBest || 0) + '</span></button>' +
         '<button class="mode random" data-action="open-random"><span class="m-ic">' + icon('shuffle') + '</span><b>Random Mode</b><span>' + (RANDOM_TIERS[S.set.randomDiff || 'medium']?.label || 'Medium') + ' · Best: ' + fmt(S.stats.randomBest || 0) + '</span></button>' +
@@ -11179,6 +11587,33 @@
       wrap.innerHTML = html;
       updateEditorTelemetry();
     }
+    function openSpectatePicker() {
+      const unlocked = getUnlocked();
+      const autoOn = S.set.aiAutoNext !== false;
+      const hudOn = S.set.aiShowOverlay !== false;
+      const modes = [
+        ['campaign', 'Campaign Level ' + (unlocked + 1), 'Watch AI conquer campaign levels & bosses continuously', '#22D3EE', 'play'],
+        ['endless', 'Endless Waves', 'Watch AI survive escalating infinite waves', '#8B5CF6', 'infinity'],
+        ['megabrick', 'Brick Break Maze', 'Watch AI breach tunnels & trigger mega ball swarms', '#4ADE80', 'grid'],
+        ['numbricks', 'Number Bricks', 'Watch AI shatter high-HP numbered blocks with combos', '#FBBF24', 'target'],
+        ['random', 'Random Arena', 'Watch AI solve fresh procedural boards nonstop', '#38BDF8', 'shuffle'],
+        ['bossrush', 'Boss Rush', 'Watch AI duel all 8 World Bosses & dodge plasma', '#FF4D5E', 'crown'],
+        ['timed', 'Time Attack (150s)', 'Watch AI speedrun rapid boards under the clock', '#FFB020', 'timer'],
+        ['daily', 'Daily Challenge', 'Watch AI beat today\'s featured cosmic board', '#FF3D8A', 'calendar']
+      ];
+      const grid = modes.map(m =>
+        '<button class="rand-opt active" style="--rc:' + m[3] + '" data-action="start-spectate" data-arg="' + m[0] + '">' +
+        '<div class="ro-head"><b>' + m[1] + '</b><span style="color:' + m[3] + '">' + icon(m[4]) + '</span></div>' +
+        '<p>' + m[2] + '</p></button>'
+      ).join('');
+      openSheet('<div class="grabber"></div><div class="sheet-head"><div class="sheet-kicker" style="color:#00F5D4">PREDICTIVE PHYSICS NEURAL PILOT</div><h2 class="sheet-title">🤖 AI Spectate Mode</h2></div>' +
+        '<p style="font-size:12px;color:var(--muted);margin-bottom:11px">The AI calculates exact multi-bounce ball landings, executes bank shots around steel, hunts orbs/drones/power-ups, sweeps lasers, unleashes Nova Blasts, and dodges traps &amp; boss plasma. Tap <b>🤖 AI ON</b> or press <b>V</b> anytime to take control!</p>' +
+        '<div class="btn-row" style="margin-bottom:12px">' +
+        '<button class="btn ' + (autoOn ? 'btn-cyan' : 'btn-ghost') + ' btn-sm" data-action="spectate-opt" data-arg="aiAutoNext">' + icon('play') + ' Auto-Next: ' + (autoOn ? 'ON' : 'OFF') + '</button>' +
+        '<button class="btn ' + (hudOn ? 'btn-cyan' : 'btn-ghost') + ' btn-sm" data-action="spectate-opt" data-arg="aiShowOverlay">' + icon('eye') + ' Tactical HUD: ' + (hudOn ? 'ON' : 'OFF') + '</button></div>' +
+        '<div class="rand-grid">' + grid + '</div>' +
+        '<div class="sheet-btns"><button class="btn btn-ghost" data-action="close-sheet">' + icon('x') + ' Close</button></div>', 'spectate-picker', 'close-sheet');
+    }
     function openNumberBricksPicker() {
       ensureNumMissions();
       const sel = S.set.numDiff || 'medium';
@@ -11581,6 +12016,43 @@
       'start-timed'() { unlockAudio(); sfx.click(); haptic(8); startGame('timed', 0) },
       'start-daily'() { unlockAudio(); sfx.click(); haptic(8); startGame('daily', 0) },
       'start-bossrush'() { unlockAudio(); sfx.click(); haptic(8); startGame('bossrush', 0) },
+      'open-spectate'() { unlockAudio(); sfx.click(); openSpectatePicker() },
+      'spectate-opt'(arg) {
+        if (arg !== 'aiAutoNext' && arg !== 'aiShowOverlay') return;
+        S.set[arg] = !(S.set[arg] !== false);
+        saveNow(); sfx.click(); openSpectatePicker();
+      },
+      'start-spectate'(arg) {
+        unlockAudio(); sfx.click(); haptic(8);
+        const aiOpts = { aiMode: true, aiAutoNext: S.set.aiAutoNext !== false };
+        if (arg === 'campaign') startGame('campaign', getUnlocked(), aiOpts);
+        else if (arg === 'endless') startGame('endless', 0, aiOpts);
+        else if (arg === 'timed') startGame('timed', 0, aiOpts);
+        else if (arg === 'bossrush') startGame('bossrush', 0, aiOpts);
+        else if (arg === 'daily') startGame('daily', 0, aiOpts);
+        else if (arg === 'megabrick') startGame('megabrick', S.set.megaDiff || 'easy', { ...aiOpts, arch: S.set.megaArch || 'auto' });
+        else if (arg === 'numbricks') startGame('numbricks', S.set.numDiff || 'medium', { ...aiOpts, arch: S.set.numArch || 'auto' });
+        else startGame('random', S.set.randomDiff || 'medium', { ...aiOpts, arch: S.set.randomArch || 'auto' });
+        toast('🤖 AI Spectate Active — Tap AI ON or press V to take control', 'eye', 'info');
+      },
+      'toggle-ai'() {
+        if (!G) return;
+        G.aiMode = !G.aiMode;
+        G.aiAutoNext = S.set.aiAutoNext !== false;
+        G.aiLaunchT = 0.25;
+        resetInputs();
+        sfx.click(); haptic(6);
+        syncHUD(true);
+        toast(G.aiMode ? '🤖 AI Pilot Engaged (Spectate Mode)' : '🎮 Manual Control Restored', G.aiMode ? 'eye' : 'play', G.aiMode ? 'info' : 'good');
+        if (UI.sheet === 'pause') openPause();
+      },
+      'stop-ai'() {
+        clearInterval(UI.aiAutoTimer);
+        if (G) { G.aiMode = false; G.aiAutoNext = false; syncHUD(true); }
+        const tEl = $('#aiAutoTxt');
+        if (tEl) tEl.textContent = '⏸ AI Auto-Advance Stopped';
+        sfx.click();
+      },
       'toggle-timer'() {
         S.set.enableTimer = !S.set.enableTimer;
         saveNow(); sfx.click(); haptic(5);
@@ -11881,20 +12353,21 @@
       next() {
         sfx.click();
         if (!G) return;
+        const aiPass = G.aiMode ? { aiMode: true, aiAutoNext: !!G.aiAutoNext } : {};
         if (G.mode === 'daily') quitGame('home');
         else if (G.mode === 'custom') { quitGame('home'); openLevelEditor() }
         else if (G.mode === 'random' || G.mode === 'megabrick' || G.mode === 'numbricks') {
           const isMega = G.mode === 'megabrick', isNum = G.mode === 'numbricks';
           if (G.mission && G.nextMission) {
             const nm = G.nextMission;
-            startGame(G.mode, nm.tier, { seed: nm.seed, arch: nm.arch, mod: nm.mod, mission: nm });
+            startGame(G.mode, nm.tier, { seed: nm.seed, arch: nm.arch, mod: nm.mod, mission: nm, ...aiPass });
           } else {
             const defTier = isMega ? (S.set.megaDiff || 'easy') : isNum ? (S.set.numDiff || 'medium') : (S.set.randomDiff || 'medium');
             const defArch = isMega ? (S.set.megaArch || 'auto') : isNum ? (S.set.numArch || 'auto') : (S.set.randomArch || 'auto');
-            startGame(G.mode, G.randomTier || defTier, { arch: G.requestedArch || defArch, seed: cryptoRand32() });
+            startGame(G.mode, G.randomTier || defTier, { arch: G.requestedArch || defArch, seed: cryptoRand32(), ...aiPass });
           }
         }
-        else startGame('campaign', G.idx + 1);
+        else startGame('campaign', G.idx + 1, G.aiMode ? aiPass : undefined);
       },
       'continue-run'() {
         if (!G || S.coins < 50) return;
@@ -12296,7 +12769,7 @@
     }
     function startDrag(id, clientX, clientY, pType) {
       unlockAudio();
-      if (!G || UI.sheet || (G.state !== 'play' && G.state !== 'ready')) return;
+      if (!G || G.aiMode || UI.sheet || (G.state !== 'play' && G.state !== 'ready')) return;
       cvRect = cv.getBoundingClientRect();
       const pt = { clientX, clientY };
       const x = logicalX(pt), y = logicalY(pt);
@@ -12356,7 +12829,7 @@
     function onMove(e) {
       if (touchEventsActive && e.pointerType === 'touch') return;
       if (e.pointerType !== 'mouse') hasTouch = true;
-      if (!G || UI.screen !== 'game' || UI.sheet || (G.state !== 'play' && G.state !== 'ready')) return;
+      if (!G || G.aiMode || UI.screen !== 'game' || UI.sheet || (G.state !== 'play' && G.state !== 'ready')) return;
       if (e.pointerType === 'mouse' && !drag && !hasTouch && S.set.controlMode !== 'tap') { steerTo(logicalX(e), false, null, logicalY(e)); return }
       if (!drag || e.pointerId !== drag.id) return;
       moveDrag(e.pointerId, e.clientX, e.clientY);
@@ -12428,7 +12901,7 @@
       }
     }, { passive: false });
     cv.addEventListener('wheel', e => {
-      if (!G || UI.screen !== 'game' || UI.sheet || S.set.wheelControl === false) return;
+      if (!G || G.aiMode || UI.screen !== 'game' || UI.sheet || S.set.wheelControl === false) return;
       if (G.state !== 'play' && G.state !== 'ready') return;
       const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (S.set.invertControls ? -1 : 1);
       G.paddle.tx = clamp(G.paddle.tx + delta * 0.45, G.paddle.w / 2 + 4, VW - G.paddle.w / 2 - 4);
@@ -12504,6 +12977,7 @@
         if (!UI.sheet) openPause();
         else if (UI.sheet === 'pause') actions.resume();
       }
+      else if (e.key === 'v' || e.key === 'V') { if (!e.repeat && !UI.sheet && G) actions['toggle-ai']() }
       else if (e.key === 'r' || e.key === 'R') { if (!e.repeat && G) restartGame() }
       else if ('1234567'.includes(e.key) && !e.repeat && !UI.sheet) {
         const owned = BOOSTERS.filter(b => S.inv[b.id] > 0);
